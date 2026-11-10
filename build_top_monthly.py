@@ -314,9 +314,9 @@ def format_period_label(years: list[int]) -> str:
     return f"{years[0]}\u2013{years[-1]}"
 
 
-def _paper_to_candidate(p: dict) -> PaperCandidate | None:
+def _paper_to_candidate(p: dict, *, skip_gate: bool = False) -> PaperCandidate | None:
     """Convert one arxiv paper dict (recent or history) to a PaperCandidate."""
-    if not passes_top_arxiv_gate(p):
+    if not skip_gate and not passes_top_arxiv_gate(p):
         return None
     return PaperCandidate(
         title=p["title"],
@@ -352,17 +352,32 @@ def load_arxiv_candidates(years: list[int]) -> list[PaperCandidate]:
     # so the homepage area pool is unaffected.
     history_dir = _ACTIVE_HUB.root / "data" / "arxiv-history"
     if history_dir.is_dir():
+        # Build a lookup of custom topic min_year configs so we can filter
+        # history papers by the topic's min_year floor.
+        topic_min_year: dict[str, int | None] = {}
+        if _ACTIVE_HUB:
+            for row in _ACTIVE_HUB.category_rows:
+                if row.get("is_custom"):
+                    topic_min_year[row["id"]] = row.get("min_year")
         for hist_file in sorted(history_dir.glob("*.json")):
+            topic_id = hist_file.stem
+            # Skip history files for topics no longer in config (e.g. renamed).
+            if topic_id not in topic_min_year:
+                continue
+            min_year = topic_min_year.get(topic_id)
             try:
                 hist = json.loads(hist_file.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError):
                 continue
             for p in hist.get("papers", []):
-                # History files are back-filled across all years on purpose;
-                # don't narrow them to the current arxiv_years window (which
-                # only covers the recent slice), so the timeline view can
-                # show the full history.
-                c = _paper_to_candidate(p)
+                # History papers were keyword-matched at crawl time; skip the
+                # OS gate (which would reject cs.AI/cs.CL papers lacking OS
+                # terms) and let the category scoring decide placement.
+                if min_year is not None:
+                    pub_year = parse_year(p.get("published", ""))
+                    if pub_year is not None and pub_year < min_year:
+                        continue
+                c = _paper_to_candidate(p, skip_gate=True)
                 if c:
                     out.append(c)
     return out

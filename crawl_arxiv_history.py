@@ -223,8 +223,8 @@ def crawl_topic(
     # Use the top-weighted keywords for queries. Broad proper-noun terms
     # like 'memos' are excluded from queries (too many false positives) but
     # kept in the scoring keywords list. We query up to 9 core terms.
-    # Skip query terms known to be too broad: 'memos', 'memory os'.
-    broad_query_skip = {"memos", "memory os", "memory^3"}
+    # Skip query terms known to be too broad: 'memos', 'memory os', 'rag'.
+    broad_query_skip = {"memos", "memory os", "memory^3", "rag"}
     core_keywords = [kw for kw in keywords[:9] if kw.lower() not in broad_query_skip]
     queries: list[str] = [f"all:{_phrase(kw)}" for kw in core_keywords]
     print(f"  {len(queries)} keyword queries to run (3s throttle each ≈ {len(queries)*3}s minimum)", flush=True)

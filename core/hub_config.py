@@ -115,6 +115,7 @@ class Hub:
                     "label": c["label"],
                     "keywords": pairs_from_json(c["keywords"]),
                     "is_custom": True,
+                    "min_year": c.get("min_year"),
                 }
             )
         return rows

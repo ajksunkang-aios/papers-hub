@@ -521,92 +521,217 @@
   ],
   "custom_topics": [
     {
-      "id": "agent-memory",
-      "label": "Agent memory",
+      "id": "agent-memory-data",
+      "label": "Agent Memory · Data Engineering",
+      "min_year": 2023,
+      "must_include_arxiv_ids": [],
+      "keywords": [
+        [
+          "retrieval augmented generation",
+          14
+        ],
+        [
+          "bm25",
+          14
+        ],
+        [
+          "sparse retrieval",
+          14
+        ],
+        [
+          "vector database",
+          14
+        ],
+        [
+          "faiss",
+          14
+        ],
+        [
+          "hnsw",
+          14
+        ],
+        [
+          "retrieval augmented",
+          12
+        ],
+        [
+          "dense retrieval",
+          12
+        ],
+        [
+          "hybrid retrieval",
+          12
+        ],
+        [
+          "vector store",
+          12
+        ],
+        [
+          "vector index",
+          12
+        ],
+        [
+          "embedding store",
+          12
+        ],
+        [
+          "approximate nearest neighbor",
+          12
+        ],
+        [
+          "ann index",
+          12
+        ],
+        [
+          "chunking",
+          12
+        ],
+        [
+          "reranking",
+          12
+        ],
+        [
+          "rag",
+          10
+        ],
+        [
+          "embedding retrieval",
+          10
+        ],
+        [
+          "rerank",
+          10
+        ],
+        [
+          "document store",
+          10
+        ],
+        [
+          "retrieval pipeline",
+          10
+        ],
+        [
+          "kv cache",
+          10
+        ],
+        [
+          "product quantization",
+          10
+        ],
+        [
+          "contextualized embedding",
+          8
+        ],
+        [
+          "scalar quantization",
+          8
+        ],
+        [
+          "data representation",
+          8
+        ],
+        [
+          "retrieval",
+          6
+        ]
+      ]
+    },
+    {
+      "id": "agent-memory-system",
+      "label": "Agent Memory · System Engineering",
+      "min_year": 2023,
       "must_include_arxiv_ids": [
         "2407.01178",
         "2507.03724"
       ],
       "keywords": [
         [
-          "agent memory",
-          12
-        ],
-        [
           "memgpt",
-          14
+          16
         ],
         [
           "mem0",
+          16
+        ],
+        [
+          "memory^3",
+          16
+        ],
+        [
+          "memory3",
+          15
+        ],
+        [
+          "memos",
+          15
+        ],
+        [
+          "agent memory",
+          14
+        ],
+        [
+          "explicit memory",
           14
         ],
         [
           "letta",
-          12
-        ],
-        [
-          "memory3",
-          13
-        ],
-        [
-          "memory^3",
           14
         ],
         [
-          "memos",
+          "memory os",
           13
         ],
         [
-          "memory os",
-          11
-        ],
-        [
-          "explicit memory",
-          12
+          "virtual context management",
+          13
         ],
         [
           "memory architecture",
-          9
-        ],
-        [
-          "virtual context management",
-          11
-        ],
-        [
-          "memory framework",
-          9
+          12
         ],
         [
           "memory augmentation",
-          10
+          12
         ],
         [
-          "retrieval augmented",
-          10
+          "context persistence",
+          12
         ],
         [
-          "kv cache",
-          9
+          "memory persistence",
+          12
+        ],
+        [
+          "memory framework",
+          11
         ],
         [
           "long-term memory",
-          9
+          10
         ],
         [
           "memory management",
-          8
+          10
+        ],
+        [
+          "access control",
+          10
+        ],
+        [
+          "memory hierarchy",
+          10
         ],
         [
           "context window",
-          7
+          8
         ],
         [
           "episodic memory",
-          7
+          8
         ],
         [
           "working memory",
-          7
+          8
         ],
         [
           "remember",
@@ -619,18 +744,94 @@
         [
           "memory consolidation",
           6
+        ]
+      ]
+    },
+    {
+      "id": "agent-memory-privacy",
+      "label": "Agent Memory · Privacy & Security",
+      "min_year": 2023,
+      "must_include_arxiv_ids": [],
+      "keywords": [
+        [
+          "differential privacy",
+          16
         ],
         [
-          "retrieval",
-          5
+          "membership inference",
+          16
         ],
         [
-          "vector store",
-          5
+          "memory poisoning",
+          16
         ],
         [
-          "embedding store",
-          5
+          "privacy preserving",
+          14
+        ],
+        [
+          "privacy-preserving",
+          14
+        ],
+        [
+          "data leakage",
+          14
+        ],
+        [
+          "data poisoning",
+          14
+        ],
+        [
+          "federated memory",
+          14
+        ],
+        [
+          "right to be forgotten",
+          14
+        ],
+        [
+          "machine unlearning",
+          14
+        ],
+        [
+          "memory privacy",
+          14
+        ],
+        [
+          "secure memory",
+          12
+        ],
+        [
+          "confidential memory",
+          12
+        ],
+        [
+          "data sanitization",
+          12
+        ],
+        [
+          "adversarial attack",
+          10
+        ],
+        [
+          "federated learning",
+          10
+        ],
+        [
+          "data deletion",
+          10
+        ],
+        [
+          "memory scrubbing",
+          10
+        ],
+        [
+          "sensitive information",
+          10
+        ],
+        [
+          "privacy",
+          6
         ]
       ]
     }

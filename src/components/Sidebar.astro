@@ -19,7 +19,9 @@ const navItems: { href: string; label: string; page: string }[] = [
 ];
 
 const customTopics: { href: string; label: string }[] = [
-  { href: "area-picks.html?topic=agent-memory", label: "Agent memory" },
+  { href: "area-picks.html?topic=agent-memory-data", label: "Data Engineering" },
+  { href: "area-picks.html?topic=agent-memory-system", label: "System Engineering" },
+  { href: "area-picks.html?topic=agent-memory-privacy", label: "Privacy & Security" },
 ];
 ---
 
@@ -40,7 +42,7 @@ const customTopics: { href: string; label: string }[] = [
         </a>
       ))
     }
-    <p class="sidebar-nav-group-label">Custom topics</p>
+    <p class="sidebar-nav-group-label">Agent Memory</p>
     {
       customTopics.map((item) => (
         <a
