@@ -97,6 +97,9 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: pnpm run build
 
+      - name: Check rendered pages and data indexes
+        run: node --test tests/*.test.js
+
       - name: Verify site output
         run: |
           test -f dist/index.html

@@ -281,7 +281,7 @@ function applyLocale() {
 }
 
 async function loadMap() {
-  const res = await fetch(`data/tech-map.json?ts=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch("data/tech-map.json", { cache: "no-cache" });
   if (!res.ok) throw new Error(`Failed to load tech map (${res.status})`);
   return res.json();
 }

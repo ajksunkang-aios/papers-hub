@@ -1,0 +1,39 @@
+---
+import Navigation from "../components/Navigation.astro";
+import { hub } from "../lib/site.js";
+import "../styles/global.css";
+interface Props {
+  page: string;
+  title?: string;
+  description?: string;
+}
+const { page, title, description = hub.lede } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title ? title + " | " : ""}{hub.title}</title>
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+  </head>
+  <body data-page={page}>
+    <Navigation page={page} />
+    <slot />
+    <footer class="site-footer wrap wrap-wide">
+      <div><slot name="footer" /></div>
+      <span>Sources &nbsp;<a href="https://dblp.org/">dblp</a> &nbsp;·&nbsp; <a href="https://arxiv.org/">arXiv</a></span>
+    </footer>
+    <button class="back-to-top" aria-label="Back to top" hidden>
+      <svg class="back-to-top-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 4v16m-7-9 7-7 7 7"/></svg>
+    </button>
+    <script>
+      const up = document.querySelector<HTMLButtonElement>(".back-to-top")!;
+      function setVisibility() { up.hidden = scrollY < 620; }
+      setVisibility();
+      window.addEventListener("scroll", setVisibility, { passive: true });
+      up.addEventListener("click", () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+    </script>
+  </body>
+</html>

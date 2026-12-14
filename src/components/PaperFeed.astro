@@ -1,0 +1,110 @@
+---
+import Icon from "./Icon.astro";
+import { readSnapshot, areaUrl } from "../lib/site.js";
+const data = readSnapshot("today-broadcast", {});
+const picks = data.all_picks?.length ? data.all_picks : data.picks || [];
+const topics = new Map(picks.filter(p => p.category_id).map(p => [p.category_id, p.category_label]));
+const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Shanghai" });
+const limit = data.preview_limit || 3;
+---
+<section class="paper-feed" id="broadcast-section" aria-labelledby="broadcast-heading">
+  <header class="section-head">
+    <h2 id="broadcast-heading">Recent papers</h2>
+    {picks.length > 0 && <div class="feed-controls">
+      <label>
+        <Icon name="filter"/>
+        <select aria-label="Filter by area" id="feed-topic">
+          <option value="">All areas</option>
+          {Array.from(topics, ([id,label]) => <option value={id}>{label}</option>)}
+        </select>
+        <Icon name="down" size={14} />
+      </label>
+      <label>
+        <Icon name="sort"/>
+        <select aria-label="Sort papers" id="feed-order">
+          <option value="date">Newest</option>
+          <option value="rank">By score</option>
+        </select>
+        <Icon name="down" size={14} />
+      </label>
+    </div>}
+  </header>
+  <ol id="broadcast-list">
+    {[...picks].sort((a,b) => b.published.localeCompare(a.published)).map(p => (
+      <li data-topic={p.category_id} data-score={p.score ?? 0} data-date={p.published}>
+        <div class="byline">
+          {p.category_id && <a class="topic-label" href={areaUrl("arxiv", p.category_id)}>{p.category_label}</a>}
+          <span>arXiv{p.published && <time datetime={p.published}>{dateFormat.format(new Date(p.published))}</time>}</span>
+        </div>
+        <h3><a href={p.abs_url} target="_blank" rel="noopener">{p.title}</a></h3>
+        <p class="authors" title={p.authors.join(", ")}>
+          {p.authors.slice(0, 5).join(", ")}{p.authors.length > 5 && " +" + (p.authors.length - 5)}
+        </p>
+        <div class="paper-actions">
+          {p.abstract && <details><summary>Abstract <Icon name="down" size={14} /></summary>
+            <p>{p.abstract}</p>
+          </details>}
+          <div class="resources">
+            {p.pdf_url && <a href={p.pdf_url} target="_blank" rel="noopener"><Icon name="pdf" /> PDF</a>}
+            <a href={p.abs_url} target="_blank" rel="noopener">arXiv <Icon name="external" size={14} /></a>
+            <button type="button" class="copy" aria-label="Copy paper link" title="Copy paper link" data-url={p.abs_url}>
+              <Icon name="copy" size={17}/><Icon name="check" size={17}/>
+            </button>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+  {picks.length === 0 && <p class="empty">No recent arXiv papers in this update. Browse the research areas below.</p>}
+  {picks.length > limit && <button type="button" id="broadcast-more-btn" class="expand" data-limit={limit} aria-expanded="false" aria-controls="broadcast-list" hidden>
+    <span>View all {picks.length} papers</span><Icon name="down" />
+  </button>}
+  <span id="copy-status" role="status" class="sr-only"></span>
+</section>
+<script>
+  const list = document.querySelector<HTMLOListElement>("#broadcast-list")!;
+  const rows = [...list.querySelectorAll("li")];
+  const more = document.querySelector<HTMLButtonElement>("#broadcast-more-btn");
+  const area = document.querySelector<HTMLSelectElement>("#feed-topic");
+  const sort = document.querySelector<HTMLSelectElement>("#feed-order");
+  const limit = Number(more?.dataset.limit ?? rows.length);
+  let expanded = false;
+  function filterFeed() {
+    let count = 0;
+    for (const li of rows) {
+      const match = !area?.value || li.dataset.topic === area.value;
+      if (match) count++;
+      li.hidden = !match || (!expanded && count > limit);
+    }
+    if (more) {
+      more.hidden = count <= limit;
+      more.querySelector("span")!.textContent = expanded ? "Show fewer papers" : "View all " + count + " papers";
+      more.setAttribute("aria-expanded", String(expanded));
+    }
+  }
+  area?.addEventListener("change", () => { expanded = false; filterFeed(); });
+  sort?.addEventListener("change", () => {
+    rows.sort((a,b) => (sort.value === "rank" && Number(b.dataset.score) - Number(a.dataset.score)) ||
+      b.dataset.date!.localeCompare(a.dataset.date!));
+    list.append(...rows);
+    filterFeed();
+  });
+  more?.addEventListener("click", () => {
+    expanded = !expanded;
+    filterFeed();
+    if (!expanded) more.scrollIntoView({block: "nearest"});
+  });
+  filterFeed();
+  for (const button of list.querySelectorAll<HTMLButtonElement>(".copy")) {
+    button.addEventListener("click", async () => {
+      const url = button.dataset.url!;
+      try {
+        await navigator.clipboard.writeText(url);
+        button.classList.add("done");
+        const status = document.getElementById("copy-status")!;
+        status.textContent = "Link copied";
+        setTimeout(() => { button.classList.remove("done"); status.textContent = ""; }, 1800);
+      } catch { window.prompt("Copy paper link", url); }
+    });
+  }
+</script>

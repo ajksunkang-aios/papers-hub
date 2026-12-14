@@ -4,32 +4,38 @@
 
 [中文文档](README.zh-CN.md)
 
-The default site is the **OS kernel & systems** hub (`hubs/os-kernel` → `website/`). The codebase supports multiple research-area hubs via `hubs/<hub-id>/`.
+## Preview the default site
 
-## Run (default hub)
+The OS kernel and systems hub (`hubs/os-kernel`) includes a data snapshot in `public/data/`. To preview it without fetching any papers, use Node.js 22.12+ and pnpm.
 
 ```bash
+pnpm install --frozen-lockfile
+pnpm run dev
+# http://127.0.0.1:8765/
+```
+
+To check the production output locally, build the pages and serve `dist/`. Repeat the build after changing any input data.
+
+```bash
+pnpm run build
+node --test tests/*.test.js
+./scripts/serve_site.sh
+# In a second terminal
+./scripts/verify_site_data.sh
+```
+
+Set `SITE_PORT=8080` on both shell scripts to change the default port of `8765`. The server binds to `127.0.0.1` by default. Set `SITE_BIND` to change the address.
+
+## Refresh the paper data
+
+After installing the frontend dependencies above, install the Python dependencies and run the full pipeline. The first run downloads `data/dblp.xml.gz`.
+
+```bash
+python3 -m pip install -r requirements.txt
 ./publish.sh
-# open http://127.0.0.1:8765/
 ```
 
-**Default HTTP port is `8765`, not 80.** Port 80 is only used if you set `SITE_PORT=80` (requires root on Linux).
-
-| Goal | Command |
-|------|---------|
-| Default local preview | `./publish.sh` → **8765** |
-| Custom port | `SITE_PORT=8080 ./publish.sh` |
-| Port 80 on a server | `NO_SERVE=1 ./publish.sh` then `sudo -E env SITE_PORT=80 SITE_BIND=0.0.0.0 ./scripts/serve_site.sh` |
-| Build only (no server) | `NO_SERVE=1 ./publish.sh` |
-
-Confirm what is listening:
-
-```bash
-ss -tlnp | grep python
-curl -sI http://127.0.0.1:8765/ | head -1
-```
-
-Requires `data/dblp.xml.gz` on first build (downloaded automatically).
+`publish.sh` refreshes `public/data/`, runs Astro, then serves `dist/`. Use `NO_SERVE=1 ./publish.sh` to build without starting the server. Hubs configured with a separate `paths.site_dir` continue to serve their own static directory.
 
 **Year windows (default):** published picks `2023-2026`, arXiv picks `2025-2026`. Override with `PICK_YEARS` and `ARXIV_PICK_YEARS`.
 
@@ -44,7 +50,7 @@ Requires `data/dblp.xml.gz` on first build (downloaded automatically).
 
 ## Daily automatic update (9:00 AM)
 
-Refreshes dblp + arXiv + picks (does **not** restart the HTTP server).
+Local jobs refresh dblp, arXiv and picks, then rebuild the static site without restarting the HTTP server. Make sure Node.js is on the scheduler’s `PATH`. Both GitHub Pages workflows run the Astro build in a separate step.
 
 ```bash
 ./scripts/install_daily_schedule.sh
@@ -55,10 +61,10 @@ Remove cron: `crontab -e` and delete lines containing `papers-hub`.
 
 ## Site features
 
-- **Top picks by area** — published proceedings (left, default) and recent arXiv (right). **More** opens `area-picks.html`.
-- **Broadcast bar** — top arXiv papers from the last 7 days.
-- **Conference proceedings** — browse and search dblp-backed venue JSON.
-- **Site-wide search** — keyword search across titles and abstracts.
+- **Recent papers** — filter arXiv papers by research area, sort by date or keyword score and expand abstracts inline.
+- **Research areas** — browse published papers or preprints. Open an area to filter by year, title or author.
+- **Conference proceedings** — filter by venue and year at `proceedings.html`, or jump to the latest edition from the home page.
+- **Search** — press `/` to focus search. The search index loads on demand after two characters.
 - **Technology map** — classic and extended OS topics with links to picks and search.
 - **Author & country analytics** — research-area breakdown and affiliation views.
 
@@ -75,7 +81,8 @@ HUB=my-area ./publish.sh
 | Path | Role |
 |------|------|
 | `hubs/os-kernel/` | Default hub config (venues, keywords, timeline) |
-| `website/` | Built static site for `os-kernel` |
+| `public/data/` | Python-generated JSON used by Astro and detail pages |
+| `dist/` | Built static site for `os-kernel` |
 | `scripts/serve_site.sh` | Static HTTP server (`SITE_PORT`, default **8765**) |
 | `scripts/daily_update.sh` | Daily dblp + arXiv refresh |
 | `scripts/install_daily_schedule.sh` | Install 9:00 AM cron (Linux) |

@@ -184,9 +184,14 @@ PYEOF
   run "sync hub meta" "$PYTHON" scripts/sync_hub_meta.py "${HUB_FLAG[@]}"
   run "sync tech map" "$PYTHON" scripts/sync_tech_map.py "${HUB_FLAG[@]}"
 
+  # Both Pages workflows run their own build after all data processing.
+  local site_dir
+  site_dir=$("$PYTHON" scripts/hub_site_dir.py "$HUB")
+  if [[ "${CI:-}" != "true" && "$site_dir" == "public" ]]; then
+    run "build static site" ./node_modules/.bin/astro build
+  fi
+
   run "daily_update done" echo "log=${LOG}"
-  echo ""
-  echo "Browser: hard refresh (Ctrl+Shift+R). If still old, run: ./scripts/verify_site_data.sh"
 }
 
 echo "papers-hub daily_update → also logging to ${LOG}"

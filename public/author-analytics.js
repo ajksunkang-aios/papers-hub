@@ -1,4 +1,4 @@
-import { escapeHtml } from "./shared.js";
+import { escapeHtml, formatDateUtc8 } from "./shared.js";
 
 let analyticsData = null;
 let selectedAuthorKey = null;
@@ -66,9 +66,8 @@ function renderSummary(data) {
   const cards = [
     ["Total papers", (cov.total_papers || 0).toLocaleString()],
     ["Unique authors", (cov.unique_authors || 0).toLocaleString()],
-    ["Topic-classified share", `${uncatPct}%`],
-    ["Top 50 w/ country", String(cov.top_with_country || 0)],
-    ["Period", data.period_label || ""],
+    ["Uncategorized", `${uncatPct}%`],
+    ["Country known", `${cov.top_with_country || 0} of ${cov.top_n || 50}`],
   ];
   document.getElementById("author-summary").innerHTML = cards
     .map(
@@ -95,7 +94,7 @@ function renderAuthorChart(data) {
         .join("");
       const meta = formatAuthorMeta(author);
       return `
-        <button type="button" class="country-rank-row author-rank-row${active}" data-author="${escapeHtml(author.key)}">
+        <button type="button" class="country-rank-row author-rank-row${active}" aria-pressed="${Boolean(active)}" data-author="${escapeHtml(author.key)}">
           <span class="country-rank-label">
             <span class="author-rank-num">#${author.rank}</span>
             <span class="author-rank-name-block">
@@ -115,8 +114,15 @@ function renderAuthorChart(data) {
   mount.querySelectorAll("[data-author]").forEach((btn) => {
     btn.addEventListener("click", () => {
       selectedAuthorKey = btn.dataset.author;
-      renderAuthorChart(data);
+      const previous = mount.querySelector(".is-active");
+      previous?.classList.remove("is-active");
+      previous?.setAttribute("aria-pressed", "false");
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-pressed", "true");
       renderAuthorDetail(data, selectedAuthorKey);
+      const panel = document.querySelector(".country-detail-panel");
+      panel.scrollTop = 0;
+      if (matchMedia("(max-width: 900px)").matches) panel.scrollIntoView({block: "start"});
     });
   });
 }
@@ -244,7 +250,7 @@ function renderAuthorDetail(data, key) {
 }
 
 async function loadAnalytics() {
-  const res = await fetch(`data/author-analytics.json?ts=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch("data/author-analytics.json", { cache: "no-cache" });
   if (!res.ok) throw new Error(`Failed to load author analytics (${res.status})`);
   return res.json();
 }
@@ -252,16 +258,16 @@ async function loadAnalytics() {
 async function main() {
   try {
     analyticsData = await loadAnalytics();
-    document.getElementById("analytics-meta").textContent = `${analyticsData.period_label || ""} · ${
-      analyticsData.coverage?.unique_authors || 0
-    } unique authors · top ${analyticsData.coverage?.top_n || 50} · updated ${new Date(analyticsData.generated_at || Date.now()).toLocaleString()}`;
+    document.getElementById("analytics-meta").textContent = [
+      analyticsData.period_label, "dblp proceedings",
+      analyticsData.generated_at && "Updated " + formatDateUtc8(analyticsData.generated_at),
+    ].filter(Boolean).join(" · ");
     renderSummary(analyticsData);
     renderResearchBreakdown(analyticsData);
-    renderAuthorChart(analyticsData);
     const first = (analyticsData.authors || [])[0];
+    if (first) selectedAuthorKey = first.key;
+    renderAuthorChart(analyticsData);
     if (first) {
-      selectedAuthorKey = first.key;
-      renderAuthorChart(analyticsData);
       renderAuthorDetail(analyticsData, selectedAuthorKey);
     }
   } catch (err) {

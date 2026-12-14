@@ -1,4 +1,4 @@
-import { escapeHtml } from "./shared.js";
+import { escapeHtml, formatDateUtc8 } from "./shared.js";
 
 let analyticsData = null;
 let selectedCountry = null;
@@ -20,13 +20,11 @@ function sortedCountries(data, region = "all") {
 
 function renderSummary(data) {
   const cov = data.coverage || {};
-  const sourceLabel = data.data_source === "dblp" ? "dblp papers" : "papers";
   const cards = [
     ["Total papers", (cov.total_papers || 0).toLocaleString()],
     ["Countries", String((data.countries || []).filter((c) => c.code !== "XX").length)],
     ["Country resolved", formatPct(cov.resolution_rate || 0)],
-    [sourceLabel, String(data.sources?.dblp || cov.total_papers || 0)],
-    ["Unknown author country", String(cov.unknown || 0)],
+    ["Country unknown", (cov.unknown || 0).toLocaleString()],
   ];
   document.getElementById("country-summary").innerHTML = cards
     .map(
@@ -43,10 +41,10 @@ function renderSummary(data) {
 function renderRegionFilters(data) {
   const groups = data.region_groups || {};
   const buttons = [
-    `<button type="button" class="country-region-btn is-active" data-region="all">All</button>`,
+    `<button type="button" class="country-region-btn is-active" aria-pressed="true" data-region="all">All</button>`,
     ...Object.keys(groups).map(
       (key) =>
-        `<button type="button" class="country-region-btn" data-region="${escapeHtml(key)}">${escapeHtml(key)}</button>`
+        `<button type="button" class="country-region-btn" aria-pressed="false" data-region="${escapeHtml(key)}">${escapeHtml(key)}</button>`
     ),
   ];
   const mount = document.getElementById("region-filters");
@@ -57,14 +55,22 @@ function renderRegionFilters(data) {
     activeRegion = btn.dataset.region || "all";
     mount.querySelectorAll(".country-region-btn").forEach((el) => {
       el.classList.toggle("is-active", el === btn);
+      el.setAttribute("aria-pressed", String(el === btn));
     });
-    renderCountryChart(analyticsData);
-    renderHeatmap(analyticsData);
+    renderRegion(data);
   });
 }
 
-function renderCountryChart(data) {
+function renderRegion(data) {
   const list = sortedCountries(data, activeRegion);
+  if (!list.some(c => c.code === selectedCountry)) selectedCountry = list[0]?.code;
+  renderHeatmap(data);
+  renderCountryChart(list);
+  if (selectedCountry) renderCountryDetail(data, selectedCountry);
+  else document.getElementById("country-detail").textContent = "No countries in this region.";
+}
+
+function renderCountryChart(list) {
   const max = Math.max(1, ...list.map((c) => c.total));
   const mount = document.getElementById("country-rank-chart");
   mount.innerHTML = list
@@ -72,7 +78,7 @@ function renderCountryChart(data) {
       const width = Math.max(4, Math.round((country.total / max) * 100));
       const active = selectedCountry === country.code ? " is-active" : "";
       return `
-        <button type="button" class="country-rank-row${active}" data-country="${escapeHtml(country.code)}">
+        <button type="button" class="country-rank-row${active}" aria-pressed="${Boolean(active)}" data-country="${escapeHtml(country.code)}">
           <span class="country-rank-label">${escapeHtml(country.label)}</span>
           <span class="country-rank-bar-wrap"><span class="country-rank-bar" style="width:${width}%"></span></span>
           <span class="country-rank-count">${country.total.toLocaleString()}</span>
@@ -83,8 +89,15 @@ function renderCountryChart(data) {
   mount.querySelectorAll("[data-country]").forEach((btn) => {
     btn.addEventListener("click", () => {
       selectedCountry = btn.dataset.country;
-      renderCountryChart(data);
-      renderCountryDetail(data, selectedCountry);
+      const previous = mount.querySelector(".is-active");
+      previous?.classList.remove("is-active");
+      previous?.setAttribute("aria-pressed", "false");
+      btn.classList.add("is-active");
+      btn.setAttribute("aria-pressed", "true");
+      renderCountryDetail(analyticsData, selectedCountry);
+      const panel = document.querySelector(".country-detail-panel");
+      panel.scrollTop = 0;
+      if (matchMedia("(max-width: 900px)").matches) panel.scrollIntoView({block: "start"});
     });
   });
 }
@@ -171,7 +184,7 @@ function renderCountryDetail(data, code) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6)
     .map(([areaId, count]) => {
-      const label = data.category_labels?.[areaId] || areaId;
+      const label = data.category_labels?.[areaId] || areaId || "Uncategorized";
       return `<li><span>${escapeHtml(label)}</span><strong>${count}</strong></li>`;
     })
     .join("");
@@ -212,7 +225,7 @@ function renderCountryDetail(data, code) {
 }
 
 async function loadAnalytics() {
-  const res = await fetch(`data/country-analytics.json?ts=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch("data/country-analytics.json", { cache: "no-cache" });
   if (!res.ok) throw new Error(`Failed to load country analytics (${res.status})`);
   return res.json();
 }
@@ -220,20 +233,13 @@ async function loadAnalytics() {
 async function main() {
   try {
     analyticsData = await loadAnalytics();
-    const sourceNote = analyticsData.data_source === "dblp" ? "dblp proceedings" : "papers";
-    document.getElementById("analytics-meta").textContent = `${analyticsData.period_label || ""} · ${
-      analyticsData.coverage?.total_papers || 0
-    } ${sourceNote} · updated ${new Date(analyticsData.generated_at || Date.now()).toLocaleString()} · first-author country`;
+    document.getElementById("analytics-meta").textContent = [
+      analyticsData.period_label, "dblp proceedings",
+      analyticsData.generated_at && "Updated " + formatDateUtc8(analyticsData.generated_at),
+    ].filter(Boolean).join(" · ");
     renderSummary(analyticsData);
     renderRegionFilters(analyticsData);
-    renderCountryChart(analyticsData);
-    renderHeatmap(analyticsData);
-    const first = sortedCountries(analyticsData, activeRegion)[0];
-    if (first) {
-      selectedCountry = first.code;
-      renderCountryChart(analyticsData);
-      renderCountryDetail(analyticsData, selectedCountry);
-    }
+    renderRegion(analyticsData);
   } catch (err) {
     document.getElementById("analytics-meta").textContent = "Country analytics unavailable";
     document.getElementById("country-summary").innerHTML = `<p class="empty">${escapeHtml(String(err))}</p>`;

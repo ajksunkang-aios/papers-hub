@@ -1,111 +1,63 @@
 import { escapeHtml, formatTopArxivBadge } from "./shared.js";
 
-export function formatPickDate(iso) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+});
+
+function formatPickDate(iso) {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? iso.slice(0, 10) : dateFormat.format(date);
 }
 
-function tagBadges(tags, limit = 4) {
-  if (!tags?.length) return "";
-  return tags
-    .slice(0, limit)
-    .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
-    .join("");
-}
-
-export function renderPickRow(pick, { highlightConference = false } = {}) {
+export function renderPickRow(pick) {
   const url = pick.paper_url || pick.abs_url || pick.dblp_url || "#";
-  const authorList = pick.authors || [];
-  const authors = escapeHtml(authorList.slice(0, 6).join(", "));
-  const more = authorList.length > 6 ? ` +${authorList.length - 6}` : "";
-  const sourceLabel =
-    pick.source === "conference"
-      ? `${pick.venue} ${pick.year}`
-      : formatTopArxivBadge(pick);
-  const confLink = pick.conference_id
-    ? `<a href="conference.html?id=${encodeURIComponent(pick.conference_id)}">Proceedings</a>`
-    : "";
-  const pdf = pick.pdf_url
-    ? `<a href="${escapeHtml(pick.pdf_url)}" target="_blank" rel="noopener">PDF</a>`
-    : "";
-  const dblp =
-    pick.dblp_url && pick.source === "conference"
-      ? `<a href="${escapeHtml(pick.dblp_url)}" target="_blank" rel="noopener">dblp</a>`
-      : "";
-  const tags = pick.matched_tags || pick.tags || [];
-  const feedMeta =
-    pick.source === "arxiv" && (pick.source_feed || pick.primary_category)
-      ? `<span class="top-feed">${escapeHtml(pick.source_feed || pick.primary_category)}</span>`
-      : "";
-  const signals =
-    tags.length > 0
-      ? `<p class="top-why"><span class="top-why-label">Signals</span>${tags.map((t) => escapeHtml(t)).join(" | ")}</p>`
-      : "";
-
-  const rawScore = pick.category_score ?? 0;
-  const displayScore = pick.display_score ?? rawScore;
-  const boost = pick.score_boost ?? 0;
-  let scoreAside = "";
-  if (pick.category_score != null) {
-    if (highlightConference && pick.source === "conference" && boost > 0) {
-      scoreAside = `<aside class="top-pick-aside top-pick-aside--published" aria-label="Relevance score ${displayScore}, published paper boost">
-          <span class="top-score-label">Score</span>
-          <span class="top-score top-score--published" title="Keyword ${rawScore} + ${boost} peer-reviewed boost">${displayScore}</span>
-          <span class="top-score-breakdown">${rawScore}+${boost}</span>
-        </aside>`;
-    } else {
-      scoreAside = `<aside class="top-pick-aside" aria-label="Relevance score ${rawScore}">
-          <span class="top-score-label">Score</span>
-          <span class="top-score">${rawScore}</span>
-        </aside>`;
-    }
+  const authors = pick.authors || [];
+  const more = authors.length > 6 ? ` +${authors.length - 6}` : "";
+  const published = pick.source === "conference";
+  const source = published ? `${pick.venue} ${pick.year}` : formatTopArxivBadge(pick);
+  const tags = [...new Set(pick.matched_tags || pick.tags || [])];
+  const links = [];
+  if (pick.pdf_url && pick.pdf_url !== url) {
+    links.push(`<a href="${escapeHtml(pick.pdf_url)}" target="_blank" rel="noopener">PDF</a>`);
+  }
+  if (published && pick.dblp_url && pick.dblp_url !== url) {
+    links.push(`<a href="${escapeHtml(pick.dblp_url)}" target="_blank" rel="noopener">dblp</a>`);
+  }
+  if (pick.conference_id) {
+    links.push(`<a href="conference.html?id=${encodeURIComponent(pick.conference_id)}">Proceedings</a>`);
   }
 
-  const publishedClass =
-    highlightConference && pick.source === "conference" ? " top-pick--published" : "";
+  const score = pick.display_score ?? pick.category_score;
+  const explanation = pick.score_boost > 0
+    ? `${pick.category_score} keyword points + ${pick.score_boost} publication and recency points`
+    : "Keyword relevance";
 
   return `
-    <li class="top-pick top-pick-rich${publishedClass}">
-      <span class="top-rank" aria-hidden="true">${pick.rank}</span>
+    <li class="top-pick top-pick-rich${published ? " top-pick--published" : ""}">
+      <span class="top-rank" aria-hidden="true">${escapeHtml(pick.rank)}</span>
       <div class="top-pick-main">
         <div class="top-pick-head">
-          <span class="badge badge-${escapeHtml(pick.source)}">${escapeHtml(sourceLabel)}</span>
-          ${feedMeta}
-          ${
-            pick.published
-              ? `<time class="top-date" datetime="${escapeHtml(pick.published)}">${escapeHtml(formatPickDate(pick.published))}</time>`
-              : pick.year
-                ? `<span class="top-date top-date-conf">${escapeHtml(String(pick.year))} proceedings</span>`
-                : ""
-          }
+          <span class="badge badge-${escapeHtml(pick.source)}">${escapeHtml(source)}</span>
+          ${pick.published ? `<time class="top-date" datetime="${escapeHtml(pick.published)}">${escapeHtml(formatPickDate(pick.published))}</time>` : ""}
         </div>
         <h3 class="top-title">
           <a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(pick.title)}</a>
         </h3>
-        <p class="top-authors">${authors}${more}</p>
-        <div class="top-tags">${tagBadges(tags, 6)}</div>
-        ${signals}
-        <div class="top-links meta meta-compact">
-          <a href="${escapeHtml(url)}" target="_blank" rel="noopener">Paper</a>
-          ${pdf}
-          ${dblp}
-          ${confLink}
-        </div>
+        <p class="top-authors">${escapeHtml(authors.slice(0, 6).join(", "))}${more}</p>
+        ${tags.length ? `<div class="top-tags">${tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>` : ""}
+        ${links.length ? `<div class="top-links meta meta-compact">${links.join(" ")}</div>` : ""}
       </div>
-      ${scoreAside}
+      ${score == null ? "" : `
+        <aside class="top-pick-aside" title="${escapeHtml(explanation)}">
+          <span class="top-score-label">Score</span>
+          <span class="top-score">${escapeHtml(score)}</span>
+        </aside>`}
     </li>
   `;
 }
 
 export function pickCalendarYear(pick) {
-  if (pick?.year) return Number(pick.year);
-  if (pick?.published) {
-    const d = new Date(pick.published);
-    if (!Number.isNaN(d.getTime())) return d.getFullYear();
-  }
-  return null;
+  return Number(pick.year || pick.published?.slice(0, 4)) || null;
 }
 
 export function sortedUniqueYears(years) {
@@ -120,11 +72,7 @@ export function filterPicksByYears(picks, selectedYears) {
   });
 }
 
-export function withDisplayRanks(picks) {
-  return picks.map((p, i) => ({ ...p, rank: i + 1 }));
-}
-
-export function areaPicksPageUrl(scope, catId, selectedYears) {
+export function areaPicksPageUrl(scope, catId, selectedYears = []) {
   const mode = scope === "published" ? "published" : "arxiv";
   const years = sortedUniqueYears([...selectedYears]).join(",");
   const params = new URLSearchParams({ mode, area: catId });

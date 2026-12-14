@@ -43,21 +43,11 @@ function debounce(fn, ms) {
   };
 }
 
-async function loadBuildInfo() {
-  try {
-    const res = await fetch("data/build-info.json", { cache: "no-store" });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
-}
-
 async function main() {
 
   const confId = getConferenceId();
-  if (!confId) {
-    window.location.href = "index.html";
+  if (!confId || !/^[\w-]+-\d{4}$/.test(confId)) {
+    window.location.replace("proceedings.html");
     return;
   }
 
@@ -69,14 +59,11 @@ async function main() {
   renderLoadingSkeleton(listEl);
   countEl.textContent = "Loading papers...";
 
-  const [editionRes, buildInfo] = await Promise.all([
-    fetch(`data/${confId}.json`),
-    loadBuildInfo(),
-  ]);
+  const editionRes = await fetch(`data/${confId}.json`);
 
   if (!editionRes.ok) {
     listEl.removeAttribute("aria-busy");
-    listEl.innerHTML = `<p class="empty">Could not find proceedings for <code>${escapeHtml(confId)}</code>. <a href="index.html">Back to all conferences</a></p>`;
+    listEl.innerHTML = `<p class="empty">Could not find proceedings for <code>${escapeHtml(confId)}</code>. <a href="proceedings.html">Back to all conferences</a></p>`;
     countEl.textContent = "";
     return;
   }
@@ -87,14 +74,13 @@ async function main() {
   document.title = `${short} ${data.year} Papers | AgentOS Papers Hub`;
   document.getElementById("page-title").textContent = `${edition}${short} ${data.year}`;
   document.getElementById("page-subtitle").textContent = data.full_name || "";
-  document.getElementById("back-link").href = "index.html";
+  document.getElementById("back-link").href = "proceedings.html#" + confId.slice(0, -5);
 
   const papers = preparePapers(data);
   renderStats(papers, data, document.getElementById("stats"));
   setSourceLinks(data);
 
-  const when = buildInfo?.generated_at ? formatGeneratedAt(buildInfo.generated_at) : "";
-  generatedEl.textContent = when || "from dblp index";
+  if (generatedEl.dateTime) generatedEl.textContent = "Updated " + formatGeneratedAt(generatedEl.dateTime);
 
   const update = () => {
     const shown = renderPaperList(papers, data, listEl, search.value);
@@ -111,5 +97,6 @@ async function main() {
 main().catch((err) => {
   const listEl = document.getElementById("paper-list");
   listEl.removeAttribute("aria-busy");
+  document.getElementById("result-count").textContent = "";
   listEl.innerHTML = `<p class="empty">Failed to load papers: ${escapeHtml(String(err))}</p>`;
 });

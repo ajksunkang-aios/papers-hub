@@ -1,37 +1,30 @@
 #!/usr/bin/env bash
-# Compare on-disk data vs what the HTTP server returns (run while serve_site.sh is up).
+# Compare generated data, the built site and the local server's responses.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PORT="${SITE_PORT:-8765}"
+HUB="${1:-${HUB:-os-kernel}}"
+PORT="${SITE_PORT:-${PORT:-8765}}"
 BASE="http://127.0.0.1:${PORT}"
+SOURCE="$(python3 "$ROOT/scripts/hub_site_dir.py" "$HUB")"
+SITE="$SOURCE"
+if [[ "$SOURCE" == "public" ]]; then
+  SITE="dist"
+fi
 
-echo "Repo: ${ROOT}"
-echo "HTTP: ${BASE}"
-echo ""
-
-for f in today-broadcast.json top-monthly.json search-index.json arxiv-recent.json hub.json; do
-  disk="${ROOT}/website/data/${f}"
-  if [[ -f "$disk" ]]; then
-    echo "=== disk: data/${f} ==="
-    if [[ "$f" == "arxiv-recent.json" ]]; then
-      grep -m1 '"fetched_at"' "$disk" || true
-    else
-      grep -m1 '"generated_at"' "$disk" 2>/dev/null || head -1 "$disk"
-    fi
+echo "Checking $ROOT/$SITE against $BASE"
+for path in index.html data/{hub,conferences,conference-timeline,today-broadcast,top-published,top-monthly,search-index,arxiv-recent}.json; do
+  file="$ROOT/$SITE/$path"
+  if [[ ! -f "$file" ]]; then
+    echo "Missing $file" >&2
+    exit 1
   fi
-  code=$(curl -s -o /tmp/papers-hub-check.json -w "%{http_code}" "${BASE}/data/${f}?t=$(date +%s)" || echo "000")
-  if [[ "$code" == "200" ]]; then
-    echo "=== http: data/${f} (${code}) ==="
-    if [[ "$f" == "arxiv-recent.json" ]]; then
-      grep -m1 '"fetched_at"' /tmp/papers-hub-check.json || true
-    else
-      grep -m1 '"generated_at"' /tmp/papers-hub-check.json 2>/dev/null || true
-    fi
-  else
-    echo "=== http: data/${f} FAILED (${code})  is serve_site.sh running from this repo? ==="
+  if [[ "$SITE" != "$SOURCE" && "$path" == data/* ]] && ! cmp -s "$ROOT/$SOURCE/$path" "$file"; then
+    echo "$path differs from $SOURCE/$path. Rebuild with pnpm run build." >&2
+    exit 1
   fi
-  echo ""
+  if ! curl -fsS --max-time 30 "$BASE/$path" | cmp -s "$file" -; then
+    echo "$BASE/$path unavailable or differs from $file" >&2
+    exit 1
+  fi
+  echo "OK $path"
 done
-
-echo "hub.js version in index.html:"
-grep -o 'hub.js?v=[^"]*' "${ROOT}/website/index.html" || true

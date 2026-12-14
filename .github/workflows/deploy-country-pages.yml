@@ -128,6 +128,9 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: pnpm run build
 
+      - name: Check rendered pages and data indexes
+        run: node --test tests/*.test.js
+
       - name: Verify analytics output
         run: |
           test -f dist/country-analytics.html

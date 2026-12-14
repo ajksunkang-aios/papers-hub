@@ -4,32 +4,38 @@
 
 [English README](README.md)
 
-默认站点为 **OS 内核与系统** 方向（`hubs/os-kernel` → `website/`）。代码库通过 `hubs/<hub-id>/` 支持多个研究方向 hub。
+## 本地预览
 
-## 本地运行（默认 hub）
+默认站点是 OS 内核与系统方向的 `hubs/os-kernel`。使用 Node.js 22.12+ 和 pnpm 即可预览仓库自带的 `public/data/` 数据快照，无需抓取论文。
 
 ```bash
+pnpm install --frozen-lockfile
+pnpm run dev
+# 打开 http://127.0.0.1:8765/
+```
+
+要在本地检查生产版本，先构建静态页面，再启动服务。手动修改数据后需重新构建。
+
+```bash
+pnpm run build
+node --test tests/*.test.js
+./scripts/serve_site.sh
+# 在另一个终端检查构建产物和服务返回的数据
+./scripts/verify_site_data.sh
+```
+
+服务默认监听 `127.0.0.1:8765`。可为两个脚本同时设置 `SITE_PORT=8080` 来修改端口，使用 `SITE_BIND` 更改服务监听地址。
+
+## 刷新论文数据
+
+安装上述前端依赖后，安装 Python 依赖并运行完整流水线。首次运行会下载 `data/dblp.xml.gz`。
+
+```bash
+python3 -m pip install -r requirements.txt
 ./publish.sh
-# 浏览器打开 http://127.0.0.1:8765/
 ```
 
-**默认 HTTP 端口为 `8765`，不是 80。** 仅当设置 `SITE_PORT=80` 时使用 80 端口（Linux 上需要 root 权限）。
-
-| 用途 | 命令 |
-|------|------|
-| 默认本地预览 | `./publish.sh` → **8765** |
-| 自定义端口 | `SITE_PORT=8080 ./publish.sh` |
-| 服务器上使用 80 端口 | `NO_SERVE=1 ./publish.sh`，然后 `sudo -E env SITE_PORT=80 SITE_BIND=0.0.0.0 ./scripts/serve_site.sh` |
-| 仅构建、不启动服务 | `NO_SERVE=1 ./publish.sh` |
-
-确认服务是否在监听：
-
-```bash
-ss -tlnp | grep python
-curl -sI http://127.0.0.1:8765/ | head -1
-```
-
-首次构建需要 `data/dblp.xml.gz`（会自动下载）。
+`publish.sh` 会先更新 `public/data/`，再用 Astro 构建页面并启动 `dist/` 的静态服务。使用 `NO_SERVE=1 ./publish.sh` 可仅构建。配置了独立 `paths.site_dir` 的其他 hub 继续使用各自的静态目录。
 
 **年份窗口（默认）：** 已发表论文精选 `2023-2026`，arXiv 精选 `2025-2026`。可通过 `PICK_YEARS` 和 `ARXIV_PICK_YEARS` 覆盖。
 
@@ -44,7 +50,7 @@ curl -sI http://127.0.0.1:8765/ | head -1
 
 ## 每日自动更新（上午 9:00，UTC+8）
 
-刷新 dblp、arXiv 与精选列表（**不会**重启 HTTP 服务）。
+本地任务会刷新 dblp、arXiv 与精选列表，并重新构建静态站点，无需重启 HTTP 服务。请确保定时任务的 `PATH` 中有 Node.js。两个 GitHub Pages 工作流均单独执行 Astro 构建。
 
 ```bash
 ./scripts/install_daily_schedule.sh
@@ -55,10 +61,10 @@ curl -sI http://127.0.0.1:8765/ | head -1
 
 ## 站点功能
 
-- **分方向精选** — 左侧为已发表论文（proceedings），右侧为近期 arXiv；**More** 进入 `area-picks.html`。
-- **广播栏** — 近 7 天 arXiv 热门论文。
-- **会议论文集** — 浏览与搜索 dblp 支持的 venue JSON。
-- **全站搜索** — 按标题与摘要关键词检索。
+- **近期论文** — 按研究方向筛选 arXiv 论文，可按日期或关键词得分排序，支持就地展开摘要。
+- **分方向精选** — 在已发表论文与预印本之间切换，进入方向页后可以筛选年份、搜索标题或作者。
+- **会议论文集** — 从首页进入最新一届，或到 `proceedings.html` 按会议和年份查询历届论文集。
+- **搜索** — 用 `/` 聚焦搜索框。全站搜索在输入两个字符后加载索引，匹配标题和已有摘要。
 - **技术地图** — 经典与扩展 OS 主题，可跳转至精选与搜索。
 - **2026 顶会时间线（Markdown）** — [可直接集成的 Markdown 文档](docs/2026-os-topconfs-timeline.zh-CN.md)。
 - **作者与国家分析** — 研究方向分布与机构归属视图。
@@ -78,7 +84,8 @@ HUB=my-area ./publish.sh
 | 路径 | 说明 |
 |------|------|
 | `hubs/os-kernel/` | 默认 hub 配置（venue、关键词、时间线） |
-| `website/` | `os-kernel` 的静态站点输出 |
+| `public/data/` | Python 生成的 JSON，供 Astro 和详情页读取 |
+| `dist/` | `os-kernel` 的静态站点输出 |
 | `scripts/serve_site.sh` | 静态 HTTP 服务（`SITE_PORT`，默认 **8765**） |
 | `scripts/daily_update.sh` | 每日 dblp + arXiv 刷新 |
 | `scripts/install_daily_schedule.sh` | 安装上午 9:00 cron（Linux） |

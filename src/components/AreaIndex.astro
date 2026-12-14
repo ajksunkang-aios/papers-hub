@@ -1,0 +1,36 @@
+---
+import Icon from "./Icon.astro";
+import { readPickPreviews } from "../lib/picks.js";
+import { enabled, areaUrl } from "../lib/site.js";
+const sources = ["published", "arxiv"].filter(mode => enabled("picks_" + mode)).map(mode => ({
+  mode, title: mode === "published" ? "Published" : "arXiv", ...readPickPreviews(mode),
+})).filter(source => source.categories.some(c => c.total_count));
+---
+{sources.length > 0 && <section id="top-picks-section" class="areas">
+  {sources.map(s => <span class="area-anchor" id={"top-picks-" + s.mode}></span>)}
+  <header class="section-head">
+    <h2>Research areas</h2>
+    <div class="area-sources">
+      {sources.map(s => <a href={"#top-picks-" + s.mode}>{s.title}</a>)}
+    </div>
+  </header>
+  {sources.map(source => (
+    <div class="area-directory" data-source={source.mode}>
+      {source.categories.map((cat, index) => (
+        <details open={index === 0}>
+          <summary>
+            <Icon name="down" /><strong>{cat.label}</strong>
+            <span>{cat.total_count.toLocaleString("en-US")} papers</span>
+          </summary>
+          <ol>
+            {cat.picks.map(p => <li>
+              <span>{p.venue ? p.venue + " " + p.year : p.published?.slice(0,10)}</span>
+              <a href={p.paper_url || p.abs_url || p.dblp_url} target="_blank" rel="noopener">{p.title}</a>
+            </li>)}
+          </ol>
+          <a href={areaUrl(source.mode, cat.id)}>Browse by year <Icon name="arrow" /></a>
+        </details>
+      ))}
+    </div>
+  ))}
+</section>}

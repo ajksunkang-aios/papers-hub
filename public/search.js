@@ -1,23 +1,6 @@
 import { escapeHtml, formatGeneratedAtUtc8 } from "./shared.js";
 
-const MIN_QUERY_LEN = 2;
-const MAX_RESULTS = 200;
-
-/** @returns {{ score: number, titleHit: boolean, abstractHit: boolean } | null} */
-export function scoreKeywordMatch(paper, query) {
-  const q = query.trim().toLowerCase();
-  if (q.length < MIN_QUERY_LEN) return null;
-  const title = (paper.title || "").toLowerCase();
-  const abstract = (paper.abstract || "").toLowerCase();
-  const titleHit = title.includes(q);
-  const abstractHit = !titleHit && abstract.includes(q);
-  if (!titleHit && !abstractHit) return null;
-  return {
-    score: titleHit ? 2 : 1,
-    titleHit,
-    abstractHit,
-  };
-}
+import { MIN_QUERY_LEN, searchIndex } from "./search-engine.js";
 
 export function abstractSnippet(abstract, query, maxLen = 220) {
   if (!abstract) return "";
@@ -36,36 +19,18 @@ export function abstractSnippet(abstract, query, maxLen = 220) {
   return snip;
 }
 
-export function searchPapers(papers, query) {
-  const q = query.trim();
-  if (q.length < MIN_QUERY_LEN) return [];
-  const scored = [];
-  for (const paper of papers) {
-    const match = scoreKeywordMatch(paper, q);
-    if (!match) continue;
-    scored.push({ paper, ...match });
-  }
-  scored.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    const yearA = Number(a.paper.year) || 0;
-    const yearB = Number(b.paper.year) || 0;
-    if (yearB !== yearA) return yearB - yearA;
-    return String(a.paper.title).localeCompare(String(b.paper.title));
-  });
-  return scored.slice(0, MAX_RESULTS);
-}
-
 function renderResult(row, query, rank) {
   const { paper } = row;
-  const href = paper.href || "#";
-  const external = paper.external_url
-    ? `<a href="${escapeHtml(paper.external_url)}" target="_blank" rel="noopener">${paper.source === "arxiv" ? "PDF" : "dblp"}</a>`
-    : "";
+  const arxiv = paper.source === "arxiv";
+  const href = (!arxiv && paper.external_url) || paper.href || "#";
+  const extraLink = arxiv
+    ? (paper.external_url && `<a href="${escapeHtml(paper.external_url)}" target="_blank" rel="noopener">PDF</a>`)
+    : (paper.href !== href && `<a href="${escapeHtml(paper.href)}">Proceedings</a>`);
   const snippet = row.abstractHit ? abstractSnippet(paper.abstract, query) : "";
   const matchLabel = row.titleHit ? "Title match" : "Abstract match";
   const venue = paper.venue ? escapeHtml(String(paper.venue)) : "";
-  const year = paper.year ? escapeHtml(String(paper.year)) : "";
-  const sourceBadge = paper.source === "arxiv" ? "arXiv" : "dblp";
+  const year = paper.year && !venue.endsWith(String(paper.year)) ? escapeHtml(String(paper.year)) : "";
+  const sourceBadge = arxiv ? "arXiv" : "dblp";
 
   return `
     <li class="search-result-item">
@@ -77,30 +42,12 @@ function renderResult(row, query, rank) {
           <span class="search-result-match">${matchLabel}</span>
         </div>
         <h2 class="search-result-title">
-          <a href="${escapeHtml(href)}" ${paper.source === "arxiv" ? 'target="_blank" rel="noopener"' : ""}>${escapeHtml(paper.title || "Untitled")}</a>
+          <a href="${escapeHtml(href)}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${escapeHtml(paper.title || "Untitled")}</a>
         </h2>
         ${snippet ? `<p class="search-result-snippet">${escapeHtml(snippet)}</p>` : ""}
-        <p class="search-result-links">${external}</p>
+        ${extraLink ? `<p class="search-result-links">${extraLink}</p>` : ""}
       </article>
     </li>`;
-}
-
-function renderEmpty(query, loaded) {
-  if (!loaded) {
-    return `<p class="empty">Loading search index…</p>`;
-  }
-  if (query.trim().length < MIN_QUERY_LEN) {
-    return `<p class="panel-note">Type at least ${MIN_QUERY_LEN} characters to search title and abstract.</p>`;
-  }
-  return `<p class="empty">No papers match <strong>${escapeHtml(query.trim())}</strong> in title or abstract.</p>`;
-}
-
-let indexData = null;
-
-async function loadIndex() {
-  const res = await fetch(`data/search-index.json?ts=${Date.now()}`, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Failed to load search index (${res.status})`);
-  return res.json();
 }
 
 function updateUrlQuery(query) {
@@ -114,51 +61,81 @@ function updateUrlQuery(query) {
   window.history.replaceState({}, "", url);
 }
 
-function runSearch(query) {
-  const listEl = document.getElementById("search-results");
-  const countEl = document.getElementById("search-result-count");
-  const papers = indexData?.papers || [];
-  const results = searchPapers(papers, query);
-
-  if (results.length) {
-    listEl.innerHTML = results.map((row, i) => renderResult(row, query, i + 1)).join("");
-    countEl.textContent = `${results.length} result${results.length === 1 ? "" : "s"}${results.length >= MAX_RESULTS ? ` (first ${MAX_RESULTS})` : ""}`;
-  } else {
-    listEl.innerHTML = renderEmpty(query, Boolean(indexData));
-    countEl.textContent = query.trim().length >= MIN_QUERY_LEN ? "0 results" : "";
-  }
-}
-
-async function main() {
+function main() {
   const input = document.getElementById("search-input");
   const meta = document.getElementById("search-meta");
-  const initialQuery = new URLSearchParams(window.location.search).get("q") || "";
-
-  try {
-    indexData = await loadIndex();
-    const built = indexData.generated_at ? formatGeneratedAtUtc8(indexData.generated_at) : "";
-    meta.textContent = `${indexData.count?.toLocaleString() || 0} papers indexed (dblp ${indexData.dblp_count || 0}, arXiv ${indexData.arxiv_count || 0})${built ? ` · updated ${built}` : ""}`;
-  } catch (err) {
-    meta.textContent = "Search index unavailable";
-    document.getElementById("search-results").innerHTML = `<p class="empty">${escapeHtml(String(err))}</p>`;
-    return;
-  }
-
-  if (initialQuery) {
-    input.value = initialQuery;
-    runSearch(initialQuery);
-  } else {
-    runSearch("");
-  }
-
+  const list = document.getElementById("search-results");
+  const count = document.getElementById("search-result-count");
+  let worker;
   let debounceTimer;
-  input.addEventListener("input", () => {
+
+  function render({ query, error, results, total, meta: stats }) {
+    // A slow response for an older query must never replace the current results.
+    if (input.value.trim() !== query) return;
+    list.removeAttribute("aria-busy");
+    if (error) {
+      count.textContent = "Search index unavailable";
+      list.innerHTML = '<li class="empty">Could not load the index. <button type="button">Retry</button></li>';
+      list.querySelector("button").addEventListener("click", () => run(query));
+      return;
+    }
+
+    const built = formatGeneratedAtUtc8(stats.generated_at);
+    meta.textContent = `${stats.count.toLocaleString()} papers indexed · ${stats.dblp_count.toLocaleString()} dblp · ${stats.arxiv_count.toLocaleString()} arXiv${built ? ` · Updated ${built}` : ""}`;
+    count.textContent = total > results.length
+      ? `First ${results.length} of ${total.toLocaleString()} results`
+      : `${total} result${total === 1 ? "" : "s"}`;
+    list.innerHTML = results.length
+      ? results.map((row, i) => renderResult(row, query, i + 1)).join("")
+      : `<li class="empty">No papers match <strong>${escapeHtml(query)}</strong> in title or abstract.</li>`;
+  }
+
+  function run(query) {
+    if (query !== input.value.trim()) return;
+    list.setAttribute("aria-busy", "true");
+    count.textContent = "Searching…";
+    if (worker === undefined) {
+      try {
+        worker = new Worker(new URL("./search-worker.js", import.meta.url), { type: "module" });
+        worker.onmessage = ({ data }) => render(data);
+        worker.onerror = () => {
+          worker.terminate();
+          worker = null;
+          schedule(false);
+        };
+      } catch {
+        worker = null;
+      }
+    }
+    if (worker) {
+      worker.postMessage(query);
+    } else {
+      // Browsers without support for module workers can still use the same index.
+      searchIndex(query).then(
+        (result) => render({ query, ...result }),
+        () => render({ query, error: true }),
+      );
+    }
+  }
+
+  function schedule(debounce) {
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      updateUrlQuery(input.value);
-      runSearch(input.value);
-    }, 180);
-  });
+    const query = input.value.trim();
+    if (debounce) updateUrlQuery(query);
+    if (query.length < MIN_QUERY_LEN) {
+      list.removeAttribute("aria-busy");
+      list.innerHTML = `<li class="panel-note">Enter at least ${MIN_QUERY_LEN} characters to search titles and abstracts.</li>`;
+      count.textContent = "";
+    } else if (debounce) {
+      debounceTimer = setTimeout(() => run(query), 180);
+    } else {
+      run(query);
+    }
+  }
+
+  input.value = new URLSearchParams(window.location.search).get("q") || "";
+  input.addEventListener("input", () => schedule(true));
+  schedule(false);
 }
 
 main();

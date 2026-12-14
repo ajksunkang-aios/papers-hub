@@ -30,6 +30,13 @@ EOF
 fi
 
 SITE_DIR="$(python3 "$ROOT/scripts/hub_site_dir.py" "$HUB")"
+if [[ "$SITE_DIR" == "public" ]]; then
+  SITE_DIR="dist"
+  if [[ ! -f "$ROOT/$SITE_DIR/index.html" ]]; then
+    echo "Missing dist/index.html. Run pnpm install --frozen-lockfile and pnpm run build first." >&2
+    exit 1
+  fi
+fi
 SITE_DIR="$ROOT/$SITE_DIR"
 if [[ ! -d "$SITE_DIR" ]]; then
   echo "Site directory not found: ${SITE_DIR} (run publish.sh or bootstrap first)" >&2
@@ -38,5 +45,5 @@ fi
 
 echo "Serving ${HUB} at http://${BIND}:${PORT}/"
 echo "  directory: ${SITE_DIR}"
-cd "$SITE_DIR"
-exec python3 -m http.server "$PORT" --bind "$BIND"
+# Keep resolving the path after Astro replaces dist/ on a daily rebuild.
+exec python3 -m http.server "$PORT" --bind "$BIND" --directory "$SITE_DIR"

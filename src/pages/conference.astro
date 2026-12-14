@@ -1,59 +1,37 @@
 ---
-import Sidebar from "../components/Sidebar.astro";
+import Site from "../layouts/Site.astro";
 import Asset from "../components/Asset.astro";
-import "../styles/global.css";
+import "../styles/conference.css";
+import { readSnapshot } from "../lib/site.js";
+const build = readSnapshot("build-info", {});
 ---
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Conference Papers | AgentOS Papers Hub</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <Sidebar currentPage="conference" />
+<Site page="conference" title="Conference Papers">
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow"><a id="back-link" href="proceedings.html">All conferences</a></p>
+      <h1 id="page-title">Conference</h1>
+      <p class="lede" id="page-subtitle"></p>
+      <dl class="stats" id="stats"></dl>
+    </div>
+  </header>
 
-    <header class="site-header">
-      <div class="wrap">
-        <p class="eyebrow"><a id="back-link" href="index.html">All conferences</a></p>
-        <h1 id="page-title">Conference</h1>
-        <p class="lede" id="page-subtitle"></p>
-        <dl class="stats" id="stats"></dl>
-      </div>
-    </header>
+  <main class="wrap conf-page">
+    <section class="toolbar toolbar-sticky" aria-label="Filters">
+      <label class="search">
+        <span class="sr-only">Search papers</span>
+        <input
+          id="search"
+          type="search"
+          placeholder="Search title or author..."
+          autocomplete="off"
+        />
+      </label>
+      <p class="result-count" id="result-count" aria-live="polite"></p>
+    </section>
 
-    <main class="wrap conf-page">
-      <section class="toolbar toolbar-sticky" aria-label="Filters">
-        <label class="search">
-          <span class="sr-only">Search papers</span>
-          <input
-            id="search"
-            type="search"
-            placeholder="Search title or author..."
-            autocomplete="off"
-          />
-        </label>
-        <p class="result-count" id="result-count" aria-live="polite"></p>
-      </section>
+    <section id="paper-list" class="paper-list paper-list-dense" aria-label="Paper list"></section>
+  </main>
 
-      <section id="paper-list" class="paper-list paper-list-dense" aria-label="Paper list"></section>
-    </main>
-
-    <footer class="site-footer wrap">
-      <p>
-        Data source: <span id="source-links"></span>
-        | Generated <time id="generated-at"></time>
-      </p>
-    </footer>
-
-    <Asset src="conference.js" type="module" />
-    <Asset src="back-to-top.js" />
-    <Asset src="sidebar.js" />
-  </body>
-</html>
+  <p slot="footer"><span id="source-links"></span> · <time id="generated-at" datetime={build.generated_at}>dblp index</time></p>
+  <Asset src="conference.js" type="module" />
+</Site>

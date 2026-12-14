@@ -1,0 +1,58 @@
+.proceedings { font-variant-numeric: tabular-nums; }
+.proceedings .search { position: relative; max-width: 460px; }
+.proceedings .icon-search { position: absolute; left: 13px; top: 50%; translate: 0 -50%; color: var(--muted); }
+.proceedings input { padding-left: 42px; }
+.venue {
+  position: relative;
+  scroll-margin-top: 78px;
+  border-bottom: 1px solid var(--border);
+}
+.venue summary {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 12rem;
+  align-items: baseline;
+  list-style: none;
+  gap: 12px;
+  padding: 20px 7rem 20px 0;
+}
+.venue .icon-right { align-self: start; margin-top: 4px; color: var(--muted); }
+.venue details[open] .icon-right { transform: rotate(90deg); }
+.venue summary:hover strong, .venue details[open] strong { color: var(--accent); }
+.venue-name, .venue-stats { display: grid; gap: 3px; font-size: .86rem; color: var(--muted); }
+.venue-name strong { color: var(--ink); font-size: 1.12rem; }
+.venue-stats > :first-child { color: var(--ink-soft); font-weight: 500; font-size: .95rem; }
+.venue-latest {
+  position: absolute;
+  top: 20px;
+  right: 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  text-align: right;
+}
+.venue-latest .icon { vertical-align: -1px; }
+.venue-latest small { display: block; margin-top: 3px; font-weight: 400; font-size: .86rem; color: var(--muted); }
+.venue-years {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+  background: var(--surface-soft);
+  padding: 8px;
+  margin-bottom: 20px;
+  border-radius: var(--radius-sm);
+}
+.venue-years a { padding: 9px 6px; font-weight: 500; text-align: center; border-radius: var(--radius-sm); }
+.venue-years a:hover { background: var(--surface); }
+.venue-years small { margin-left: 7px; color: var(--muted); font-weight: 400; }
+@media (max-width: 740px) {
+  .venue summary { grid-template-columns: 18px minmax(0, 1fr); gap: 5px 8px; padding-right: 5rem; }
+  .venue-stats { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0 10px; }
+  .venue-stats > :first-child { font: inherit; color: inherit; }
+  .proceedings .search { max-width: none; }
+}
+@media (max-width: 640px) {
+  .venue { scroll-margin-top: 12px; }
+  .venue summary { padding-right: 0; }
+  .venue-name strong { min-height: 44px; margin-right: 5rem; }
+  .venue-name, .venue-stats, .venue-latest small { font-size: .8125rem; }
+  .venue-years { grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); }
+}
+@media (scripting: none) { .proceedings .search { display: none; } }

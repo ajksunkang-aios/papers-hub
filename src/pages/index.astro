@@ -1,174 +1,61 @@
 ---
-import Sidebar from "../components/Sidebar.astro";
-import Asset from "../components/Asset.astro";
-import "../styles/global.css";
----
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AgentOS Papers Hub</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <Sidebar currentPage="index" />
+import Site from "../layouts/Site.astro";
+import Icon from "../components/Icon.astro";
+import PaperFeed from "../components/PaperFeed.astro";
+import Calendar from "../components/Calendar.astro";
+import AreaIndex from "../components/AreaIndex.astro";
+import { hub, enabled, readSnapshot, editionUrl } from "../lib/site.js";
+import "../styles/hub-home.css";
 
-    <header class="site-header site-header-compact">
+const { conferences } = readSnapshot("conferences", { conferences: [] });
+const venues = [...new Set([...(hub.venue_order || []), ...conferences.map(c => c.short_name)])];
+const latest = venues.map(name => conferences.filter(c => c.short_name === name)
+  .sort((a, b) => b.year - a.year)[0]).filter(Boolean);
+const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
+---
+<Site page="index">
+  <main>
+    <header class="library">
       <div class="wrap wrap-wide">
-        <div class="site-header-top">
-          <div class="site-header-brand">
-            <h1>AgentOS Papers Hub</h1>
-            <p class="lede lede-compact">
-              Browse proceedings from top systems venues (dblp). Full historical data for
-              SOSP, OSDI, NSDI, ASPLOS, EuroSys, ISCA, FAST, USENIX Security, USENIX ATC, and ICSE.
-            </p>
+        <div class="processor"><img src="processor.svg" width="660" height="268" alt="" fetchpriority="low" /></div>
+        <div class="library-search">
+          <h1>{hub.id === "os-kernel" ? "Systems research library" : hub.title}</h1>
+          <form action="search.html" method="get" role="search">
+            <Icon name="search" size={23} />
+            <input id="hub-keyword-search" name="q" type="search" aria-label="Search paper titles and abstracts"
+              placeholder="Search titles and abstracts…" autocomplete="off" enterkeyhint="search" minlength="2" required />
+            <kbd>/</kbd>
+            <button type="submit">Search</button>
+          </form>
+          <div class="queries">
+            <span>Quick searches</span>
+            {queries.map(q => <a href={"search.html?q=" + encodeURIComponent(q)}>{q}</a>)}
           </div>
         </div>
       </div>
     </header>
-
-    <main class="wrap wrap-wide hub-main">
-      <section class="hub-section hub-keyword-search" aria-labelledby="hub-search-heading">
-        <form class="hub-keyword-search-form" action="search.html" method="get" role="search">
-          <div class="hub-keyword-search-copy">
-            <h2 id="hub-search-heading" class="hub-keyword-search-title">Search papers by keyword</h2>
-            <p class="hub-keyword-search-hint">Title and abstract across dblp proceedings and recent arXiv</p>
-          </div>
-          <div class="hub-keyword-search-row">
-            <label class="sr-only" for="hub-keyword-search">Keyword</label>
-            <input
-              id="hub-keyword-search"
-              name="q"
-              type="search"
-              placeholder="e.g. ebpf, TEE, CXL, microkernel…"
-              autocomplete="off"
-              enterkeyhint="search"
-            />
-            <button type="submit" class="hub-keyword-search-btn">Search</button>
-          </div>
-        </form>
-      </section>
-
-      <section
-        class="hub-section timeline-hub"
-        id="timeline-section"
-        aria-labelledby="timeline-heading"
-      >
-        <header class="hub-section-head">
-          <div>
-            <h2 id="timeline-heading">2026 conference timeline</h2>
-            <p class="hub-section-meta" id="timeline-meta">Loading...</p>
-          </div>
-        </header>
-        <div class="timeline-rail-wrap" id="timeline-rail-wrap"></div>
-        <div id="timeline-events" class="timeline-events-split"></div>
-        <p class="panel-note timeline-note" id="timeline-note"></p>
-      </section>
-
-      <section
-        class="hub-section broadcast-hub"
-        id="broadcast-section"
-        aria-labelledby="broadcast-heading"
-      >
-        <header class="broadcast-head">
-          <h2 id="broadcast-heading" class="sr-only">Recent top kernel and system LLM paper</h2>
-          <p class="broadcast-tagline">Recent top kernel &amp; system LLM paper <span class="broadcast-utc">(UTC+8)</span></p>
-          <p class="hub-section-meta broadcast-meta" id="broadcast-meta">Loading...</p>
-        </header>
-        <ul id="broadcast-list" class="broadcast-grid" aria-live="polite" aria-label="Recent top kernel and system LLM paper (UTC+8)"></ul>
-        <p class="panel-note broadcast-note" id="broadcast-note"></p>
-      </section>
-
-      <section
-        class="hub-section top-hub top-hub--published"
-        id="top-picks-section"
-        aria-labelledby="top-picks-heading"
-      >
-        <header class="hub-section-head top-picks-head">
-          <div>
-            <h2 id="top-picks-heading">Top picks by area</h2>
-            <div
-              class="top-picks-mode"
-              role="tablist"
-              aria-label="Pick source"
-              id="top-picks-mode"
-            >
-              <button
-                type="button"
-                class="top-picks-mode-btn is-active"
-                role="tab"
-                id="top-picks-mode-published"
-                data-mode="published"
-                aria-selected="true"
-                aria-controls="top-picks-categories"
-              >
-                Published paper picks by area
-              </button>
-              <button
-                type="button"
-                class="top-picks-mode-btn"
-                role="tab"
-                id="top-picks-mode-arxiv"
-                data-mode="arxiv"
-                aria-selected="false"
-                aria-controls="top-picks-categories"
-              >
-                Recent arXiv picks by areas
-              </button>
-            </div>
-            <p class="hub-section-meta" id="top-picks-meta">Loading...</p>
-          </div>
-        </header>
-        <p class="panel-note top-note" id="top-picks-note"></p>
-        <div
-          id="top-picks-categories"
-          class="top-categories top-categories-dense"
-          role="tabpanel"
-          aria-labelledby="top-picks-mode-published"
-        ></div>
-      </section>
-
-      <section class="hub-section conf-hub" aria-labelledby="conf-hub-heading">
-        <header class="hub-section-head">
-          <div>
-            <h2 id="conf-hub-heading">Conference proceedings</h2>
-            <p class="hub-section-meta" id="conference-meta">Loading...</p>
-          </div>
-          <label class="search hub-search">
-            <span class="sr-only">Filter venues or years</span>
-            <input
-              id="conf-search"
-              type="search"
-              placeholder="Filter by venue or year (e.g. SOSP 2024)..."
-              autocomplete="off"
-            />
-          </label>
-        </header>
-
-        <div class="latest-block" aria-labelledby="latest-heading">
-          <h3 id="latest-heading" class="block-label">Latest edition per venue</h3>
-          <div id="latest-grid" class="latest-grid"></div>
-        </div>
-
-        <div class="venue-browser" aria-labelledby="browse-heading">
-          <h3 id="browse-heading" class="block-label">Browse by venue</h3>
-          <div id="venue-list" class="venue-list"></div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer wrap wrap-wide">
-      <p>Data: <a href="https://dblp.org/">dblp</a> (CC0) &middot; <a href="https://arxiv.org/">arXiv</a></p>
-    </footer>
-
-    <Asset src="hub.js" type="module" />
-    <Asset src="back-to-top.js" />
-    <Asset src="sidebar.js" />
-  </body>
-</html>
+    <div class="wrap wrap-wide library-columns">
+      <div>
+        {enabled("broadcast") && <PaperFeed />}
+        {enabled("top_picks") && <AreaIndex />}
+      </div>
+      <aside class="library-aside">
+        {enabled("timeline") && <Calendar />}
+        {enabled("conferences") && latest.length > 0 && (
+          <section id="proceedings">
+            <header class="section-head">
+              <h2>Proceedings</h2>
+              <a href="proceedings.html">All years <Icon name="arrow" /></a>
+            </header>
+            {latest.map(c => (
+              <a class="edition" href={editionUrl(c.id)}>
+                <strong>{c.short_name}</strong> <span>{c.year}</span>
+                <span>{c.paper_count} papers</span> <Icon name="right" size={14} />
+              </a>
+            ))}
+          </section>
+        )}
+      </aside>
+    </div>
+  </main>
+</Site>

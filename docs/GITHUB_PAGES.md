@@ -1,8 +1,8 @@
 # GitHub Pages + scheduled builds
 
-The workflow [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml) runs the daily pipeline (dblp + arXiv + picks) and publishes `website/` to GitHub Pages.
+The workflow [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml) runs the daily pipeline (dblp + arXiv + picks) and publishes the Astro build in `dist/` to GitHub Pages.
 
-**Country analytics** is a page on the same site (`country-analytics.html`). Data is updated locally — see [COUNTRY_PAGES.md](COUNTRY_PAGES.md).
+**Country analytics** is a page on the same site (`country-analytics.html`). Data is updated by the monthly workflow — see [COUNTRY_PAGES.md](COUNTRY_PAGES.md).
 
 ## One-time setup
 
@@ -55,4 +55,4 @@ Actions caches:
 
 - **Workflow fails on arXiv 429:** re-run later; crawl is incremental.
 - **Pages 404:** confirm Pages source is **GitHub Actions**, not a branch folder.
-- **Empty picks:** check `website/data/top-monthly.json` in the workflow artifact log.
+- **Empty picks:** check `dist/data/top-monthly.json` in the workflow artifact log.

@@ -56,6 +56,13 @@ echo "Syncing frontend hub metadata..."
 python3 "$ROOT/scripts/sync_hub_meta.py" "${HUB_FLAG[@]}"
 python3 "$ROOT/scripts/sync_tech_map.py" "${HUB_FLAG[@]}"
 
+# Hubs with their own static site directory serve those files directly.
+SITE_DIR="$(python3 "$ROOT/scripts/hub_site_dir.py" "$HUB")"
+if [[ "$SITE_DIR" == "public" ]]; then
+  echo "Building Astro pages from public/data..."
+  (cd "$ROOT" && ./node_modules/.bin/astro build)
+fi
+
 if [[ "${NO_SERVE:-0}" == "1" ]]; then
   echo "Build complete (NO_SERVE=1; start server with ./scripts/serve_site.sh)"
   exit 0
