@@ -1,0 +1,60 @@
+---
+import YearSelect from "./YearSelect.astro";
+import { venues } from "../lib/proceedings.js";
+
+interface Props { latest?: boolean }
+const { latest = false } = Astro.props;
+const years = [...new Set(venues.flatMap(v => v.editions.map(e => e.year)))].sort((a, b) => b - a);
+---
+<YearSelect id="proceedings-year" label="Filter proceedings by year" years={years} latest={latest} />
+<script>
+  const select = document.querySelector<HTMLSelectElement>("#proceedings-year")!;
+  const directory = select.closest<HTMLElement>("[data-proceedings]")!;
+  const input = directory.querySelector<HTMLInputElement>("#conf-search");
+  const count = directory.querySelector(".result-count")!;
+  const empty = directory.querySelector<HTMLElement>(".empty");
+  const venues = Array.from(directory.querySelectorAll<HTMLElement>("[data-venue]"), row => ({
+    row,
+    name: row.querySelector("a")!.textContent!.toLowerCase(),
+  }));
+
+  function filter() {
+    const year = select.value;
+    const terms = input?.value.toLowerCase().trim().split(/\s+/) ?? [];
+    let matches = 0;
+    directory.toggleAttribute("data-all-years", year === "all");
+    for (const { row, name } of venues) {
+      // On the homepage only the latest edition is active until a year is requested.
+      if (year !== "latest") {
+        const archive = row.querySelector("template");
+        if (archive) archive.replaceWith(archive.content);
+      }
+      const editions = row.querySelectorAll<HTMLElement>(".edition-links");
+      let visible = false;
+      editions.forEach((item, index) => {
+        const available = year === "all" || (year === "latest" ? index === 0 : year === item.dataset.year);
+        item.hidden = !available || !terms.every(term => (name + " " + item.dataset.year).includes(term));
+        if (!item.hidden) visible = true;
+      });
+      if (!editions.length && (year === "all" || year === "latest")) {
+        visible = terms.every(term => name.includes(term));
+      }
+      row.hidden = !visible;
+      if (visible) matches++;
+    }
+    count.textContent = matches + (matches === 1 ? " venue" : " venues");
+    if (empty) empty.hidden = matches !== 0;
+  }
+
+  if (input) {
+    const year = new URLSearchParams(location.search).get("year");
+    if (year && /^\d{4}$/.test(year)) {
+      if (select.querySelector(`option[value="${year}"]`)) select.value = year;
+      else input.value = year;
+    }
+    input.addEventListener("input", filter);
+  }
+  select.addEventListener("change", filter);
+  select.parentElement!.hidden = false;
+  filter();
+</script>

@@ -102,6 +102,12 @@ test("the active calendar and its archives retain their respective official link
   for (const { year, events } of [timeline, ...timeline.archives]) {
     const expected = year === source.year ? source : readYear("_" + year);
     const panel = calendar.split('id="calendar-' + year + '"')[1].split("</ol>")[0];
+    const controls = panel.match(/<div class="calendar-controls">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(controls, String(year));
+    assert.match(controls, /<select[^>]*>[\s\S]*?All areas[\s\S]*?<\/select>[\s\S]*?class="calendar-summary"/);
+    assert.ok(controls.includes(events.length + " conferences"));
+    assert.doesNotMatch(controls, /calendar-papers|completed/);
+    assert.ok(events.every(event => event.area && controls.includes(event.area.replaceAll("&", "&amp;"))));
     const anchors = [...panel.matchAll(/<li[^>]*>\s*<a href="([^"]+)" target="_blank" rel="noopener noreferrer"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong>/g)];
     const byName = new Map(expected.events.map(e => [e.short_name, e.official_url]));
     assert.equal(events.length, byName.size);

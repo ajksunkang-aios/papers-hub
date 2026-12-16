@@ -2,6 +2,7 @@
 import Site from "../layouts/Site.astro";
 import Icon from "../components/Icon.astro";
 import EditionLinks from "../components/EditionLinks.astro";
+import ProceedingsYear from "../components/ProceedingsYear.astro";
 import { venues } from "../lib/proceedings.js";
 import "../styles/proceedings.css";
 
@@ -12,17 +13,18 @@ import "../styles/proceedings.css";
     <h1>Conference proceedings</h1>
     <p class="lede">Select a venue for its complete dblp index, or open a year or volume directly.</p>
   </header>
-  <main class="wrap proceedings">
+  <main class="wrap proceedings" data-proceedings>
     <section class="toolbar toolbar-sticky" aria-label="Filter proceedings">
       <label class="search">
         <Icon name="search" size={19} />
         <span class="sr-only">Filter by venue or year</span>
         <input id="conf-search" type="search" placeholder="Venue or year, e.g. SOSP 2026" autocomplete="off" />
       </label>
+      <ProceedingsYear />
       <p class="result-count" aria-live="polite">{venues.length} venues</p>
     </section>
     {venues.map(({ slug, editions, name, fullName, url }) => (
-      <div class="venue" id={slug}>
+      <div class="venue" id={slug} data-venue={slug}>
         <a class="venue-name" href={url} target="_blank" rel="noopener noreferrer">
           <strong>{name} <Icon name="external" size={15}/></strong>
           <span>{fullName}</span>
@@ -34,33 +36,4 @@ import "../styles/proceedings.css";
     ))}
     <p class="empty" hidden={venues.length > 0}>No matching proceedings.</p>
   </main>
-  <script>
-    const input = document.querySelector<HTMLInputElement>("#conf-search")!;
-    const result = document.querySelector(".proceedings .result-count")!;
-    const empty = document.querySelector<HTMLElement>(".proceedings .empty")!;
-    const venues = Array.from(document.querySelectorAll<HTMLElement>(".venue"), row => ({
-      row,
-      name: row.querySelector(".venue-name")!.textContent!.toLowerCase(),
-      editions: [...row.querySelectorAll<HTMLElement>("[data-year]")],
-    }));
-
-    function filter() {
-      const terms = input.value.toLowerCase().trim().split(/\s+/);
-      let matches = 0;
-      for (const { row, name, editions } of venues) {
-        for (const item of editions) {
-          item.hidden = !terms.every(term => (name + " " + item.dataset.year).includes(term));
-        }
-        row.hidden = editions.length ? editions.every(item => item.hidden) : !terms.every(term => name.includes(term));
-        if (!row.hidden) matches++;
-      }
-      result.textContent = matches + (matches === 1 ? " venue" : " venues");
-      empty.hidden = matches !== 0;
-    }
-
-    input.addEventListener("input", filter);
-    const year = new URLSearchParams(location.search).get("year");
-    if (year && /^\d{4}$/.test(year)) input.value = year;
-    if (input.value) filter();
-  </script>
 </Site>

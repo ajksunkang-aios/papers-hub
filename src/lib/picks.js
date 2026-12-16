@@ -1,32 +1,54 @@
 import { createHash } from "node:crypto";
-import { readSnapshot } from "./site.js";
+import paperPdfs from "./paper-pdfs.json" with { type: "json" };
+import { enabled, readSnapshot } from "./site.js";
+import { pickCalendarYear, sortedUniqueYears } from "../../public/picks-ui.js";
 
 const sources = { published: "top-published", arxiv: "top-monthly" };
 
 export function readPicks(mode) {
-  return readSnapshot(sources[mode], { years: [], categories: [] });
+  const data = readSnapshot(sources[mode], { years: [], categories: [] });
+  // Preserve source PDFs first. USENIX filenames cannot be inferred from
+  // presentation slugs, so cache verified publisher and author links by URL.
+  if (mode === "published") {
+    for (const category of data.categories) {
+      for (const pick of rows(category)) {
+        if (!pick.pdf_url && paperPdfs[pick.paper_url]) pick.pdf_url = paperPdfs[pick.paper_url];
+      }
+    }
+  }
+  return data;
 }
 
 function rows(category) {
   return category.all_picks?.length ? category.all_picks : category.picks || [];
 }
 
-function yearOf(pick) {
-  return Number(pick.year || pick.published?.slice(0, 4)) || null;
+// Only index regular areas. A topic backfill can add dated papers outside
+// the configured crawl window, so take the year range from the actual rows.
+export function readAreaDirectory() {
+  const directory = [];
+  const years = new Set();
+  for (const mode of Object.keys(sources)) {
+    if (!enabled("picks_" + mode)) continue;
+    const { categories, preview_limit = 5 } = readPicks(mode);
+    const areas = categories.filter(cat => !cat.is_custom && rows(cat).length);
+    if (!areas.length) continue;
+    for (const area of areas) {
+      for (const pick of rows(area)) years.add(pickCalendarYear(pick));
+    }
+    directory.push({ mode, title: mode === "published" ? "Published" : "arXiv", areas, preview_limit });
+  }
+  return { directory, years: sortedUniqueYears([...years]).reverse() };
 }
 
-// Back-filled arXiv topics can supply older matches even to regular areas.
-// Keep the homepage in sync with the default year filter on the detail page.
-export function readPickPreviews(mode) {
-  const { years, categories, preview_limit = 5 } = readPicks(mode);
-  const selected = new Set(years.map(Number));
-  return {
-    years,
-    categories: categories.filter((cat) => !cat.is_custom).map((cat) => {
-      const pool = rows(cat).filter((pick) => !yearOf(pick) || selected.has(yearOf(pick)));
+export function areaPreviews(directory, year) {
+  return directory.map(({ mode, title, areas, preview_limit }) => ({
+    mode, title,
+    categories: areas.map(cat => {
+      const pool = year ? rows(cat).filter(pick => pickCalendarYear(pick) === year) : rows(cat);
       return { id: cat.id, label: cat.label, total_count: pool.length, picks: pool.slice(0, preview_limit) };
-    }),
-  };
+    }).filter(cat => cat.total_count),
+  }));
 }
 
 // The detail view searches title and authors. Abstracts belong to the search
@@ -42,7 +64,7 @@ export function* pickShards(mode) {
     const picks = [];
     const rest = [];
     for (const row of rows(category)) {
-      const year = yearOf(row) ?? "undated";
+      const year = pickCalendarYear(row) ?? "undated";
       year_counts[year] = (year_counts[year] || 0) + 1;
       // Show every year of a custom topic immediately, including the oldest.
       const preview = is_custom ? year_counts[year] <= 10 : picks.length < 40;

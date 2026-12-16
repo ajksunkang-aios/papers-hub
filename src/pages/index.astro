@@ -7,6 +7,7 @@ import AreaIndex from "../components/AreaIndex.astro";
 import { hub, enabled } from "../lib/site.js";
 import { venues } from "../lib/proceedings.js";
 import EditionLinks from "../components/EditionLinks.astro";
+import ProceedingsYear from "../components/ProceedingsYear.astro";
 import "../styles/hub-home.css";
 
 const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
@@ -40,17 +41,26 @@ const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
       <aside class="library-aside">
         {enabled("timeline") && <Calendar />}
         {enabled("conferences") && venues.length > 0 && (
-          <section id="proceedings">
+          <section id="proceedings" data-proceedings>
             <header class="section-head">
               <h2>Proceedings</h2>
-              <span class="proceedings-source">dblp</span>
+              <div class="proceedings-controls">
+                <span class="proceedings-source">dblp</span>
+                <ProceedingsYear latest />
+                <span class="result-count sr-only" aria-live="polite"></span>
+              </div>
             </header>
-            {venues.map(({ name, fullName, url, editions }) => (
-              <div class="edition">
+            {venues.map(({ slug, name, fullName, url, editions }) => (
+              <div class="edition" data-venue={slug}>
                 <a class="venue-link" href={url} target="_blank" rel="noopener noreferrer" title={fullName + " on dblp"}>
                   {name} <Icon name="external" size={14}/>
                 </a>
-                {editions[0] && <EditionLinks name={name} {...editions[0]} />}
+                <div class="edition-years">
+                  {editions[0] && <EditionLinks name={name} {...editions[0]} />}
+                  <template>
+                    {editions.slice(1).map(edition => <EditionLinks name={name} {...edition} />)}
+                  </template>
+                </div>
               </div>
             ))}
           </section>
@@ -59,3 +69,15 @@ const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
     </div>
   </main>
 </Site>
+<style>
+  .proceedings-controls, .edition-years { display: flex; align-items: center; gap: 9px; }
+  .edition-years { flex-wrap: wrap; gap: 0 16px; }
+  #proceedings[data-all-years] .edition {
+    display: block;
+    padding-bottom: 9px;
+  }
+  #proceedings[data-all-years] .venue-link { padding-bottom: 2px; }
+  @media (max-width: 370px) {
+    .proceedings-source { display: none; }
+  }
+</style>

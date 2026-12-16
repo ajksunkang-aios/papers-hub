@@ -1,36 +1,17 @@
-.top-year-filters, .top-pick-head, .top-tags, .top-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.top-year-label { color: var(--muted); margin-right: 4px; font-size: .875rem; }
-.top-year-btn { padding: 6px 9px; border-radius: 4px; color: var(--muted); background: var(--surface-soft); font-size: .85rem; font-variant-numeric: tabular-nums; }
-.top-year-btn.is-active { color: var(--accent-strong); background: var(--accent-soft); box-shadow: inset 0 -2px var(--accent); }
+.top-year-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.top-year-btn {
+  padding: 6px 9px;
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.top-year-btn[aria-pressed="true"] { color: var(--accent-strong); background: var(--accent-soft); box-shadow: inset 0 -2px var(--accent); }
 .top-year-btn:hover { outline: 1px solid var(--accent); }
 .top-picks-list { padding: 0; margin: 0; list-style: none; }
-.top-pick {
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr) 3.2rem;
-  gap: 12px;
-  border-bottom: 1px solid var(--border);
-  padding: 20px 0;
-}
-.top-pick-aside { text-align: right; }
-.top-score { display: block; font-weight: 500; font-variant-numeric: tabular-nums; }
-.top-score-label, .top-date, .top-rank { font-size: .8rem; color: var(--muted); }
-.top-rank { font-family: var(--mono); padding-top: 2px; }
-.top-pick-head, .top-links { gap: 12px; }
-.top-title { font-size: 1.1rem; font-weight: 600; line-height: 1.4; margin-block: 7px; letter-spacing: -.016em; }
-.top-title a { color: inherit; }
-.top-title a:hover { color: var(--accent); }
-.top-authors { color: var(--muted); font-size: .905rem; }
-.top-tags, .top-links { margin-top: 10px; }
-.top-tags .tag { font-size: .76rem; border-radius: 3px; padding: 2px 6px; background: var(--surface-soft); color: var(--ink-soft); }
-.top-links { font-size: .85rem; }
 #area-more { width: 100%; }
 @media (max-width: 720px) {
-  .top-pick { grid-template-columns: minmax(0, 1fr); position: relative; }
-  .top-pick-head { padding-right: 5rem; }
-  .top-rank { display: none; }
-  .top-pick-aside { position: absolute; top: 20px; right: 0; display: flex; align-items: baseline; gap: 5px; }
-  .top-score { font-size: .85rem; }
   .top-year-btn { padding-inline: 7px; }
-  .top-year-label { display: none; }
   .area-picks-toolbar .search { flex-basis: 100%; }
 }

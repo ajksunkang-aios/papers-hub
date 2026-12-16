@@ -1,8 +1,11 @@
 ---
 import Site from "../layouts/Site.astro";
 import Asset from "../components/Asset.astro";
+import { readAreaDirectory } from "../lib/picks.js";
+import "../styles/pick-row.css";
 import "../styles/top-picks.css";
 import "../styles/timeline-view.css";
+const { directory, years } = readAreaDirectory();
 ---
 <Site page="area-picks" title="Area picks">
   <header class="site-header">
@@ -18,7 +21,13 @@ import "../styles/timeline-view.css";
     <p class="panel-note" id="area-note"></p>
 
     <section class="toolbar toolbar-sticky area-picks-toolbar" aria-label="Filters">
-      <div id="area-year-filters" class="top-year-filters area-year-filters" role="group" aria-label="Filter by year"></div>
+      <div class="area-sources" id="area-sources" role="group" aria-label="Paper source" hidden>
+        {directory.map(({ mode, title, areas }) =>
+          <a data-mode={mode} data-areas={areas.map(a => a.id).join(" ")}>{title}</a>
+        )}
+      </div>
+      <div id="area-year-filters" class="top-year-filters" role="group" aria-label="Filter by year"
+           data-years={years.join(",")}></div>
       <label class="search hub-search">
         <span class="sr-only">Search papers</span>
         <input

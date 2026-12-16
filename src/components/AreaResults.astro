@@ -1,0 +1,23 @@
+---
+import Icon from "./Icon.astro";
+import { areaPicksPageUrl, renderPickRow } from "../../public/picks-ui.js";
+
+const { sources, year } = Astro.props;
+---
+{sources.map(({ mode, title, categories }) => (
+  <div class="area-directory" data-source={mode}>
+    {categories.map((cat, index) => (
+      <details data-area={cat.id} open={index === 0}>
+        <summary>
+          <Icon name="down" /><strong>{cat.label}</strong>
+          <span>{cat.total_count.toLocaleString("en-US")} {cat.total_count === 1 ? "paper" : "papers"}</span>
+        </summary>
+        <ol set:html={cat.picks.map(renderPickRow).join("")} />
+        <a href={areaPicksPageUrl(mode, cat.id, year ? [year] : [])}>View all papers <Icon name="arrow" /></a>
+      </details>
+    ))}
+    {!categories.length && <p class="empty">
+      No {title === "Published" ? "published" : title} papers in {year}. <button type="button">Show all years</button>
+    </p>}
+  </div>
+))}

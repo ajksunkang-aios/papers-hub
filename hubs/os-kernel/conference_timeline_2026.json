@@ -2,6 +2,11 @@
   "year": 2026,
   "range_start": "2026-01-01",
   "range_end": "2026-12-31",
+  "areas": {
+    "OS & Core Systems": ["osdi", "sosp", "eurosys", "atc", "fast"],
+    "Architecture & ML Systems": ["asplos", "isca"],
+    "Networking & Security": ["nsdi", "uss"]
+  },
   "events": [
     {
       "slug": "fast",

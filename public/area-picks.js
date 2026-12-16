@@ -24,23 +24,39 @@ async function load(name) {
 }
 
 function wireYears(years, selected, refresh) {
-  filters.innerHTML = `<span class="top-year-label">Year</span>` + years.map(year => {
-    const active = selected.has(year);
-    return `<button class="top-year-btn${active ? " is-active" : ""}" type="button" data-year="${year}" aria-pressed="${active}">${year}</button>`;
-  }).join("");
+  const sources = document.getElementById("area-sources");
+  const links = [...sources.querySelectorAll("[data-mode]")].filter(link => {
+    link.hidden = !link.dataset.areas.split(" ").includes(area);
+    return !link.hidden;
+  });
+  sources.hidden = links.length < 2;
+  filters.innerHTML = ["", ...years].map(year =>
+    `<button class="top-year-btn" type="button" data-year="${year}">${year || "All years"}</button>`
+  ).join("");
+
+  function sync() {
+    for (const button of filters.children) {
+      const year = Number(button.dataset.year);
+      button.setAttribute("aria-pressed", String(year ? selected.has(year) : !selected.size));
+    }
+    for (const link of links) {
+      link.href = areaPicksPageUrl(link.dataset.mode, area, selected);
+      if (link.dataset.mode === mode) link.setAttribute("aria-current", "page");
+    }
+    const search = selected.size === 1 ? "?areaYear=" + [...selected][0] : "";
+    document.getElementById("back-link").href = `index.html${search}#top-picks-${mode}`;
+  }
+
+  sync();
   filters.addEventListener("click", event => {
     const button = event.target.closest("button[data-year]");
     if (!button) return;
     const year = Number(button.dataset.year);
-    if (selected.has(year)) {
-      if (selected.size === 1) return;
-      selected.delete(year);
-    } else {
-      selected.add(year);
-    }
-    button.classList.toggle("is-active", selected.has(year));
-    button.setAttribute("aria-pressed", String(selected.has(year)));
-    history.replaceState(null, "", areaPicksPageUrl(mode, area, selected));
+    if (!year) selected.clear();
+    else if (selected.has(year)) selected.delete(year);
+    else selected.add(year);
+    sync();
+    history.replaceState(history.state, "", areaPicksPageUrl(mode, area, selected));
     refresh();
   });
 }
@@ -54,8 +70,11 @@ async function main() {
   const data = await load(area);
   const requested = (params.get("years") || "").split(",").map(value => value.trim())
     .filter(value => /^\d{4}$/.test(value)).map(Number);
-  const years = sortedUniqueYears([...data.years.map(Number), ...requested]);
-  const selected = new Set(requested.length ? requested : years);
+  const years = sortedUniqueYears([
+    ...filters.dataset.years.split(",").filter(Boolean).map(Number),
+    ...Object.keys(data.year_counts).map(Number), ...requested,
+  ]).reverse();
+  const selected = new Set(requested);
 
   document.title = `${data.label} | AgentOS Papers Hub`;
   title.textContent = data.label;
@@ -96,9 +115,7 @@ async function main() {
     let shown = 0;
     function append(picks) {
       const batch = picks.slice(shown, shown + PAGE_SIZE);
-      target.insertAdjacentHTML("beforeend", batch.map((pick, i) =>
-        renderPickRow({ ...pick, rank: shown + i + 1 })
-      ).join(""));
+      target.insertAdjacentHTML("beforeend", batch.map(renderPickRow).join(""));
       shown += batch.length;
       if (shown >= total) button.remove();
       else {
@@ -124,7 +141,7 @@ async function main() {
   let revision = 0;
   async function refresh() {
     const current = ++revision;
-    const filtered = !topic && data.years.some(year => !selected.has(Number(year)));
+    const filtered = !topic && selected.size > 0;
     if (data.more && (filtered || input.value.trim() || Boolean(topic) !== Boolean(data.is_custom))) {
       count.textContent = "Loading papers…";
       try {
@@ -159,9 +176,7 @@ async function main() {
       }
     } else {
       const picks = rows();
-      total = data.more ? groups.reduce((sum, year) =>
-        sum + (year === "undated" || selected.has(year) ? data.year_counts[year] : 0), 0
-      ) : picks.length;
+      total = data.more ? Object.values(data.year_counts).reduce((sum, size) => sum + size, 0) : picks.length;
       renderGroup(list, picks, total);
     }
     count.textContent = total

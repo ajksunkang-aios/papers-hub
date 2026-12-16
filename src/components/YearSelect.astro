@@ -1,0 +1,42 @@
+---
+import Icon from "./Icon.astro";
+interface Props {
+  id: string;
+  label: string;
+  years: number[];
+  controls?: string;
+  latest?: boolean;
+}
+const { id, label, years, controls, latest } = Astro.props;
+---
+<label class="year-select" hidden>
+  <Icon name="calendar" size={15}/>
+  <select id={id} aria-label={label} aria-controls={controls}>
+    {latest !== undefined && <option value="latest" selected={latest}>Latest</option>}
+    <option value={latest === undefined ? "" : "all"} selected={!latest}>All years</option>
+    {years.map(year => <option value={year}>{year}</option>)}
+  </select>
+  <Icon name="down" size={14}/>
+</label>
+<style>
+  .year-select {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    font-size: .84rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .year-select select {
+    appearance: none;
+    padding: 0 25px 0 29px;
+    line-height: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-variant-numeric: tabular-nums;
+  }
+  .year-select select:hover { border-color: var(--border-strong); }
+  .year-select :global(.icon) { position: absolute; left: 8px; pointer-events: none; }
+  .year-select :global(.icon-down) { left: auto; right: 7px; }
+</style>

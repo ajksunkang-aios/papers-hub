@@ -31,7 +31,7 @@ function dates(start: string, end: string) {
         <label for={"year-" + year}>{year}</label>
         <div class="calendar-panel" id={"calendar-" + year} data-archived={String(archived)}>
           <div class="calendar-controls">
-            {!archived && areas.length > 0 && (
+            {areas.length > 0 && (
               <label class="calendar-filter">
                 <Icon name="filter" size={15}/>
                 <select aria-label="Filter conferences by area">
@@ -41,10 +41,11 @@ function dates(start: string, end: string) {
                 <Icon name="down" size={14}/>
               </label>
             )}
-            <span class="calendar-summary" aria-live="polite">
-              {archived && <Icon name="check" />} {count}{archived && " completed"}
-            </span>
-            {archived && papers.length > 0 && (
+            <span class="calendar-summary" aria-live="polite">{count}</span>
+          </div>
+          <div class="calendar-archive" hidden={!archived}>
+            <span class="calendar-completed"><Icon name="check" /> All completed</span>
+            {papers.length > 0 && (
               <details class="calendar-papers">
                 <summary>{year} papers <Icon name="down" size={14}/></summary>
                 <div>
@@ -95,16 +96,15 @@ function dates(start: string, end: string) {
 
   // Keep the static calendar usable between daily builds and across overlapping events.
   const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-  for (const panel of document.querySelectorAll<HTMLElement>('.calendar-panel[data-archived="false"]')) {
+  for (const panel of document.querySelectorAll<HTMLElement>(".calendar-panel")) {
     const list = panel.querySelector("ol")!;
     const items = [...list.querySelectorAll("li")];
     const summary = panel.querySelector<HTMLElement>(".calendar-summary")!;
     const filter = panel.querySelector("select");
-    if (items.every(item => item.dataset.end && item.dataset.end < today)) {
+    if (panel.dataset.archived === "false" && items.every(item => item.dataset.end && item.dataset.end < today)) {
+      panel.dataset.archived = "true";
       list.replaceChildren(...items.reverse());
-      if (filter) filter.parentElement!.hidden = true;
-      summary.append(" completed");
-      continue;
+      panel.querySelector<HTMLElement>(".calendar-archive")!.hidden = false;
     }
 
     function update() {
@@ -112,15 +112,16 @@ function dates(start: string, end: string) {
         item.hidden = !!filter?.value && item.dataset.area !== filter.value;
         return !item.hidden;
       });
+      summary.textContent = visible.length + (visible.length === 1 ? " conference" : " conferences");
+      if (panel.dataset.archived === "true") return;
       const next = visible.find(item => item.dataset.end && item.dataset.end >= today);
-      for (const item of visible) {
+      for (const item of items) {
         const { start, end } = item.dataset;
-        const active = start && end && start <= today && today <= end;
+        const active = !item.hidden && start && end && start <= today && today <= end;
         const state = active ? "In progress" : item === next ? "Next" : "";
         item.toggleAttribute("data-current", !!state);
         item.querySelector("small")!.textContent = state;
       }
-      summary.textContent = visible.length + (visible.length === 1 ? " conference" : " conferences");
     }
     filter?.addEventListener("change", update);
     update();

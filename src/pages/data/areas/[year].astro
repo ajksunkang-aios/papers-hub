@@ -1,0 +1,15 @@
+---
+import AreaResults from "../../../components/AreaResults.astro";
+import { areaPreviews, readAreaDirectory } from "../../../lib/picks.js";
+
+// Load one small, pre-rendered fragment for both sources only on year change.
+export const partial = true;
+export function getStaticPaths() {
+  const { directory, years } = readAreaDirectory();
+  return years.map(year => ({
+    params: { year: String(year) },
+    props: { sources: areaPreviews(directory, year), year },
+  }));
+}
+---
+<AreaResults {...Astro.props} />

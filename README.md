@@ -62,9 +62,9 @@ Remove cron: `crontab -e` and delete lines containing `papers-hub`.
 ## Site features
 
 - **Recent papers** — browse the last seven calendar days of arXiv papers (UTC+8) by topic. Sort within each topic by date or score and expand any row for authors and the abstract.
-- **Research areas** — browse published papers or preprints. Open an area to filter by year, title or author.
-- **Conference calendar** — filter 2027 meetings by area or switch to 2026 for the archived schedule and a shortcut to that year's indexed papers.
-- **Conference proceedings** — open a venue’s full dblp index from the menu or sidebar. Select a year or volume for its table of contents.
+- **Research areas** — choose a year and switch between Published and arXiv. Each row shows the venue or preprint date and links to a PDF when available. Expand a row for authors and sources, or open the full list to combine years and search by title or author.
+- **Conference calendar** — filter either 2026 or 2027 by research area and see the matching conference count. Each meeting links to its official website. The 2026 archive also links to indexed proceedings.
+- **Conference proceedings** — show the latest indexed edition per venue, all years or a specific year. Venue names open the full dblp index. Years and volumes link directly to their tables of contents.
 - **Search** — press `/` to focus search. The search index loads on demand after two characters.
 - **Technology map** — classic and extended OS topics with links to picks and search.
 - **Author & country analytics** — research-area breakdown and affiliation views.
