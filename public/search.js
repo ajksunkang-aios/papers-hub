@@ -25,7 +25,7 @@ function renderResult(row, query, rank) {
   const href = (!arxiv && paper.external_url) || paper.href || "#";
   const extraLink = arxiv
     ? (paper.external_url && `<a href="${escapeHtml(paper.external_url)}" target="_blank" rel="noopener">PDF</a>`)
-    : (paper.href !== href && `<a href="${escapeHtml(paper.href)}">Proceedings</a>`);
+    : (paper.href && paper.href !== href && `<a href="${escapeHtml(paper.href)}" target="_blank" rel="noopener noreferrer">Proceedings</a>`);
   const snippet = row.abstractHit ? abstractSnippet(paper.abstract, query) : "";
   const matchLabel = row.titleHit ? "Title match" : "Abstract match";
   const venue = paper.venue ? escapeHtml(String(paper.venue)) : "";

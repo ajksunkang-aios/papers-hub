@@ -33,7 +33,7 @@ papers-hub/
    - `id`, `title`, `lede`, `venue_order`, `pick_years`
    - `paths.site_dir` ? e.g. `hubs/my-area/site` (keep data separate from `website/`)
 
-3. **Edit `venues.json`** ? dblp slugs for proceedings you want.
+3. **Edit `venues.json`** to configure dblp slugs. The `venue_order` names in `hub.json` control which venues appear in Proceedings. Historical papers from other venues can remain searchable. If dblp has published volumes missing from the local dump, add verified years to the venue's `dblp_years` array. Check multi-volume filenames in `public/dblp.js` before adding these years.
 
 4. **Edit `categories.json`** ? research sub-areas and keyword lists.
 

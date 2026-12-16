@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 HUB="${HUB:-os-kernel}"
 HUB_FLAG=(--hub "$HUB")
 PICK_YEARS="${PICK_YEARS:-2023,2024,2025,2026}"
-ARXIV_PICK_YEARS="${ARXIV_PICK_YEARS:-2025,2026}"
+ARXIV_PICK_YEARS="${ARXIV_PICK_YEARS:-$(seq 2025 "$(date -u +%Y)" | paste -sd, -)}"
 # Abstract enrichment is slow on first run; default to recent proceedings only.
 ABSTRACT_ENRICH_YEARS="${ABSTRACT_ENRICH_YEARS:-2025,2026}"
 

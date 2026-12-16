@@ -20,7 +20,7 @@
   --serif: Georgia, "Times New Roman", serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --timeline: #146a62;
-  --gutter: clamp(20px, 5vw, 72px);
+  --gutter: clamp(20px, 4vw, 64px);
 }
 * { box-sizing: border-box; }
 body {
@@ -43,8 +43,8 @@ h1, h2 { font-family: var(--serif); font-weight: 500; line-height: 1.15; letter-
 h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
 h2 { font-size: 1.65rem; }
 .icon { flex: none; vertical-align: middle; }
-.wrap { width: min(940px, 100% - 2 * var(--gutter)); margin-inline: auto; }
-.wrap-wide { max-width: none; width: min(1200px, 100% - 2 * var(--gutter)); }
+.wrap { width: min(1160px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.wrap-wide { max-width: none; width: min(1520px, 100% - 2 * var(--gutter)); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .site-footer {
   display: flex;

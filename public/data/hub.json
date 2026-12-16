@@ -3,7 +3,7 @@
   "title": "AgentOS Papers Hub",
   "tagline": "Recent top kernel & system LLM paper",
   "tagline_timezone": "UTC+8",
-  "lede": "Browse proceedings from top systems venues (dblp). Full historical data for SOSP, OSDI, NSDI, ASPLOS, EuroSys, ISCA, FAST, USENIX Security, USENIX ATC, and ICSE.",
+  "lede": "Browse weekly systems research by topic and open conference proceedings on dblp, including SOSP, OSDI, ASPLOS and MLSys.",
   "venue_order": [
     "SOSP",
     "OSDI",
@@ -11,10 +11,83 @@
     "ASPLOS",
     "EuroSys",
     "ISCA",
+    "MLSys",
     "FAST",
     "USENIX Security",
-    "USENIX ATC",
-    "ICSE"
+    "USENIX ATC"
+  ],
+  "proceedings": [
+    {
+      "slug": "sosp",
+      "short_name": "SOSP",
+      "full_name": "ACM Symposium on Operating Systems Principles",
+      "dblp_years": [
+        2026
+      ]
+    },
+    {
+      "slug": "osdi",
+      "short_name": "OSDI",
+      "full_name": "USENIX Symposium on Operating Systems Design and Implementation",
+      "dblp_years": [
+        2026
+      ]
+    },
+    {
+      "slug": "nsdi",
+      "short_name": "NSDI",
+      "full_name": "USENIX Symposium on Networked Systems Design and Implementation"
+    },
+    {
+      "slug": "asplos",
+      "short_name": "ASPLOS",
+      "full_name": "ACM International Conference on Architectural Support for Programming Languages and Operating Systems"
+    },
+    {
+      "slug": "eurosys",
+      "short_name": "EuroSys",
+      "full_name": "European Conference on Computer Systems"
+    },
+    {
+      "slug": "isca",
+      "short_name": "ISCA",
+      "full_name": "ACM/IEEE International Symposium on Computer Architecture",
+      "dblp_years": [
+        2026
+      ]
+    },
+    {
+      "slug": "mlsys",
+      "short_name": "MLSys",
+      "full_name": "Conference on Machine Learning and Systems",
+      "dblp_years": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    {
+      "slug": "fast",
+      "short_name": "FAST",
+      "full_name": "USENIX Conference on File and Storage Technologies"
+    },
+    {
+      "slug": "uss",
+      "short_name": "USENIX Security",
+      "full_name": "USENIX Security Symposium",
+      "dblp_years": [
+        2026
+      ]
+    },
+    {
+      "slug": "usenix",
+      "short_name": "USENIX ATC",
+      "full_name": "USENIX Annual Technical Conference"
+    }
   ],
   "pick_years": [
     2020,
@@ -60,6 +133,17 @@
     }
   },
   "categories": {
+    "order": [
+      "llm-serving",
+      "on-device-ai",
+      "kernel-agentic",
+      "system-security",
+      "os-kernel-arch",
+      "memory-resource",
+      "fs-storage",
+      "ebpf",
+      "fault-tolerance"
+    ],
     "section_heading": "Top picks by area",
     "arxiv_mode_label": "Recent arXiv picks by areas",
     "published_mode_label": "Published paper picks by area"

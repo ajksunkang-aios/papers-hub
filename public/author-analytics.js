@@ -1,4 +1,5 @@
 import { escapeHtml, formatDateUtc8 } from "./shared.js";
+import { dblpProceedingsUrl } from "./dblp.js";
 
 let analyticsData = null;
 let selectedAuthorKey = null;
@@ -201,9 +202,10 @@ function renderAuthorDetail(data, key) {
     .join("");
   const papers = (author.top_papers || [])
     .map((paper) => {
-      const href = paper.dblp_url || (paper.conference_id ? `conference.html?id=${encodeURIComponent(paper.conference_id)}` : "#");
+      const href = paper.dblp_url || dblpProceedingsUrl(paper.conference_id);
+      const title = escapeHtml(paper.title || "Untitled");
       const tagText = [...(paper.matched_tags || []), ...(paper.topic_tags || [])].slice(0, 4).join(", ");
-      return `<li><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(paper.title || "Untitled")}</a>
+      return `<li>${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}
         <span class="panel-note">${escapeHtml(String(paper.year || ""))} · ${escapeHtml(paper.venue || "")}${tagText ? ` · ${escapeHtml(tagText)}` : ""}</span></li>`;
     })
     .join("");

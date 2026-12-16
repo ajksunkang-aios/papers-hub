@@ -35,7 +35,7 @@ from core.author_profiles import (
     build_authors_structured_skeleton,
 )
 from core.hub_config import Hub, add_hub_argument, load_hub  # noqa: E402
-from core.incremental import file_fingerprint, is_fresh, load_json, save_json, utc_now_iso  # noqa: E402
+from core.incremental import file_fingerprint, is_fresh, load_json, policy_fingerprint, save_json, utc_now_iso  # noqa: E402
 
 PROCEEDINGS_KEY = re.compile(r"^conf/[^/]+/\d{4}(-\d+)?$")
 
@@ -445,7 +445,8 @@ def main() -> int:
             print(f"Missing {xml_path}; run with --download first", file=sys.stderr)
             return 1
 
-        xml_fp = file_fingerprint(xml_path)
+        # Changing the venue set also changes the extracted paper collection.
+        xml_fp = file_fingerprint(xml_path) + ":" + policy_fingerprint(hub.venues_raw)
         manifest_path = dblp_manifest_path(hub)
         manifest = load_json(manifest_path)
         conf_manifest = hub.web_data / "conferences.json"

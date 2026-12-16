@@ -5,6 +5,7 @@ import {
   renderPaperList,
   renderStats,
 } from "./shared.js";
+import { dblpSeries, dblpVolumes } from "./dblp.js";
 
 function getConferenceId() {
   const params = new URLSearchParams(window.location.search);
@@ -12,7 +13,7 @@ function getConferenceId() {
 }
 
 function setSourceLinks(meta) {
-  const urls = meta.source_urls || [meta.source_url];
+  const urls = dblpVolumes(meta.venue, meta.year).map(volume => volume.url);
   const container = document.getElementById("source-links");
   container.innerHTML = urls
     .map((url, i) => {
@@ -47,7 +48,7 @@ async function main() {
 
   const confId = getConferenceId();
   if (!confId || !/^[\w-]+-\d{4}$/.test(confId)) {
-    window.location.replace("proceedings.html");
+    document.getElementById("paper-list").textContent = "No conference selected.";
     return;
   }
 
@@ -63,7 +64,7 @@ async function main() {
 
   if (!editionRes.ok) {
     listEl.removeAttribute("aria-busy");
-    listEl.innerHTML = `<p class="empty">Could not find proceedings for <code>${escapeHtml(confId)}</code>. <a href="proceedings.html">Back to all conferences</a></p>`;
+    listEl.innerHTML = `<p class="empty">Could not find proceedings for <code>${escapeHtml(confId)}</code>.</p>`;
     countEl.textContent = "";
     return;
   }
@@ -74,7 +75,8 @@ async function main() {
   document.title = `${short} ${data.year} Papers | AgentOS Papers Hub`;
   document.getElementById("page-title").textContent = `${edition}${short} ${data.year}`;
   document.getElementById("page-subtitle").textContent = data.full_name || "";
-  document.getElementById("back-link").href = "proceedings.html#" + confId.slice(0, -5);
+  const series = dblpSeries(data.venue);
+  if (series) document.getElementById("back-link").href = series;
 
   const papers = preparePapers(data);
   renderStats(papers, data, document.getElementById("stats"));

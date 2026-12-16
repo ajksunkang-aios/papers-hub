@@ -1,0 +1,36 @@
+---
+interface Props {
+  name: string;
+  year: number;
+  volumes: { label: string; url: string }[];
+}
+const { name, year, volumes } = Astro.props;
+---
+<span class="edition-links" data-year={year}>
+  {volumes.map(({ url, label }, i) => (
+    <a href={url} target="_blank" rel="noopener noreferrer"
+       aria-label={[name, year, label && "volume " + label, "on dblp"].filter(Boolean).join(" ")}>
+      {i === 0 && year}{label && <small>{label}</small>}
+    </a>
+  ))}
+</span>
+<style>
+  .edition-links { display: inline-flex; align-items: center; gap: 4px; }
+  .edition-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    gap: 6px;
+    font-size: .875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .edition-links small {
+    min-width: 23px;
+    padding: 1px 5px;
+    background: var(--accent-soft);
+    border-radius: 4px;
+    text-align: center;
+    font-size: .8rem;
+  }
+</style>

@@ -1,4 +1,5 @@
 import { escapeHtml, formatDateUtc8 } from "./shared.js";
+import { dblpProceedingsUrl } from "./dblp.js";
 
 let analyticsData = null;
 let selectedCountry = null;
@@ -149,9 +150,10 @@ function renderHeatmap(data) {
 function paperLinks(paper) {
   const links = [];
   if (paper.dblp_url) links.push(`<a href="${escapeHtml(paper.dblp_url)}" target="_blank" rel="noopener">dblp</a>`);
-  if (paper.conference_id) {
+  const proceedings = dblpProceedingsUrl(paper.conference_id);
+  if (proceedings) {
     links.push(
-      `<a href="conference.html?id=${encodeURIComponent(paper.conference_id)}">Proceedings</a>`
+      `<a href="${proceedings}" target="_blank" rel="noopener noreferrer">Proceedings</a>`
     );
   }
   return links.join(" · ");

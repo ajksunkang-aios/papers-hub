@@ -2,6 +2,7 @@
   "venues": [
     {
       "slug": "sosp",
+      "dblp_years": [2026],
       "short_name": "SOSP",
       "full_name": "ACM Symposium on Operating Systems Principles",
       "skip_title_patterns": [
@@ -11,6 +12,7 @@
     },
     {
       "slug": "osdi",
+      "dblp_years": [2026],
       "short_name": "OSDI",
       "full_name": "USENIX Symposium on Operating Systems Design and Implementation",
       "skip_title_patterns": [
@@ -29,6 +31,7 @@
     },
     {
       "slug": "isca",
+      "dblp_years": [2026],
       "short_name": "ISCA",
       "full_name": "ACM/IEEE International Symposium on Computer Architecture",
       "skip_title_patterns": [
@@ -55,6 +58,13 @@
       "link_priority": ["doi.acm.org", "dl.acm.org", "dblp.org"]
     },
     {
+      "slug": "mlsys",
+      "short_name": "MLSys",
+      "full_name": "Conference on Machine Learning and Systems",
+      "dblp_years": [2019, 2020, 2021, 2022, 2023, 2024, 2025],
+      "link_priority": ["proceedings.mlsys.org", "mlsys.org", "dblp.org"]
+    },
+    {
       "slug": "icse",
       "short_name": "ICSE",
       "full_name": "International Conference on Software Engineering",
@@ -65,6 +75,7 @@
     },
     {
       "slug": "uss",
+      "dblp_years": [2026],
       "short_name": "USENIX Security",
       "full_name": "USENIX Security Symposium",
       "skip_title_patterns": [

@@ -1,16 +1,10 @@
 ---
 import { hub, enabled } from "../lib/site.js";
+import { venues } from "../lib/proceedings.js";
 import Icon from "./Icon.astro";
 const { page } = Astro.props;
 const current = page === "area-picks" ? "areas" : page === "conference" ? "proceedings" : page;
 const areaLink = (page === "index" ? "" : "index.html") + "#top-picks-section";
-const links = [
-  ["index", "Overview"],
-  ...(enabled("top_picks") ? [["areas", "Research areas"]] : []),
-  ...(enabled("conferences") ? [["proceedings", "Proceedings"]] : []),
-  ["tech-map", "Tech map"],
-  ["search", "Search"],
-];
 const topics = [
   ["agent-memory-data", "Data engineering"],
   ["agent-memory-system", "System engineering"],
@@ -25,11 +19,18 @@ const topics = [
     </a>
     <button type="button" class="menu-toggle" aria-controls="navigation" aria-label="Navigation" aria-expanded="false"><Icon name="menu" size={22}/></button>
     <nav id="navigation" aria-label="Primary">
-      {links.map(([id, label]) => (
-        <a href={id === "areas" ? areaLink : id + ".html"} aria-current={id === current ? "page" : undefined}>
-          {label}
-        </a>
-      ))}
+      <a href="index.html" aria-current={current === "index" ? "page" : undefined}>Overview</a>
+      {enabled("top_picks") && <a href={areaLink} aria-current={current === "areas" ? "page" : undefined}>Research areas</a>}
+      {enabled("conferences") && venues.length > 0 && (
+        <details name="navigation" class="nav-proceedings">
+          <summary class:list={{active:current === "proceedings"}}>Proceedings <Icon name="down" size={14}/></summary>
+          <div class="nav-dropdown">
+            {venues.map(({ name, url }) => <a href={url} target="_blank" rel="noopener noreferrer">{name} <Icon name="external" size={13} /></a>)}
+          </div>
+        </details>
+      )}
+      <a href="tech-map.html" aria-current={current === "tech-map" ? "page" : undefined}>Tech map</a>
+      <a href="search.html" aria-current={current === "search" ? "page" : undefined}>Search</a>
       <details name="navigation">
         <summary>Agent memory <Icon name="down" size={14}/></summary>
         <div class="nav-dropdown">

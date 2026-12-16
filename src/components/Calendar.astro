@@ -1,4 +1,6 @@
 ---
+import { venues } from "../lib/proceedings.js";
+import EditionLinks from "./EditionLinks.astro";
 import Icon from "./Icon.astro";
 import { readSnapshot } from "../lib/site.js";
 
@@ -17,6 +19,10 @@ function dates(start: string, end: string) {
     <h2 id="timeline-heading">Conference calendar</h2>
     {calendars.map(({ year, events, areas = [] }, i) => {
       const archived = events.every(ev => ev.status === "past");
+      const papers = venues.flatMap(({ slug, name, editions }) => {
+        const edition = editions.find(e => e.year === year);
+        return edition && events.some(e => e.slug === slug) ? [{ name, edition }] : [];
+      });
       const entries = archived ? events.toReversed() : events;
       const count = entries.length + (entries.length === 1 ? " conference" : " conferences");
       return <>
@@ -38,8 +44,17 @@ function dates(start: string, end: string) {
             <span class="calendar-summary" aria-live="polite">
               {archived && <Icon name="check" />} {count}{archived && " completed"}
             </span>
-            {archived && events.some(ev => ev.conference_id) && (
-              <a href={"proceedings.html?year=" + year}>{year} papers <Icon name="arrow" size={14}/></a>
+            {archived && papers.length > 0 && (
+              <details class="calendar-papers">
+                <summary>{year} papers <Icon name="down" size={14}/></summary>
+                <div>
+                  {papers.map(({ name, edition }) => (
+                    <div class="edition">
+                      <strong>{name}</strong><EditionLinks name={name} {...edition} />
+                    </div>
+                  ))}
+                </div>
+              </details>
             )}
           </div>
           <ol class="timeline-events">
@@ -66,6 +81,18 @@ function dates(start: string, end: string) {
   </section>
 )}
 <script>
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>(".calendar-papers")) {
+    document.addEventListener("click", event => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+    menu.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        menu.open = false;
+        menu.querySelector("summary")!.focus();
+      }
+    });
+  }
+
   // Keep the static calendar usable between daily builds and across overlapping events.
   const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   for (const panel of document.querySelectorAll<HTMLElement>('.calendar-panel[data-archived="false"]')) {

@@ -37,7 +37,7 @@ python3 -m pip install -r requirements.txt
 
 `publish.sh` refreshes `public/data/`, runs Astro, then serves `dist/`. Use `NO_SERVE=1 ./publish.sh` to build without starting the server. Hubs configured with a separate `paths.site_dir` continue to serve their own static directory.
 
-**Year windows (default):** published picks `2023-2026`, arXiv picks `2025-2026`. Override with `PICK_YEARS` and `ARXIV_PICK_YEARS`.
+**Year windows (default):** published picks `2023-2026`, arXiv picks from 2025 through the current year. Override with `PICK_YEARS` and `ARXIV_PICK_YEARS`.
 
 **Abstract enrichment** during `publish.sh` defaults to years `2025,2026` only. Full backfill: `ABSTRACT_ENRICH_YEARS=2023,2024,2025,2026 ./publish.sh`. Skip: `ABSTRACT_SKIP=1`.
 
@@ -61,10 +61,10 @@ Remove cron: `crontab -e` and delete lines containing `papers-hub`.
 
 ## Site features
 
-- **Recent papers** — filter arXiv papers by research area, sort by date or keyword score and expand abstracts inline.
+- **Recent papers** — browse the last seven calendar days of arXiv papers (UTC+8) by topic. Sort within each topic by date or score and expand any row for authors and the abstract.
 - **Research areas** — browse published papers or preprints. Open an area to filter by year, title or author.
 - **Conference calendar** — filter 2027 meetings by area or switch to 2026 for the archived schedule and a shortcut to that year's indexed papers.
-- **Conference proceedings** — filter by venue and year at `proceedings.html`, or jump to the latest edition from the home page.
+- **Conference proceedings** — open a venue’s full dblp index from the menu or sidebar. Select a year or volume for its table of contents.
 - **Search** — press `/` to focus search. The search index loads on demand after two characters.
 - **Technology map** — classic and extended OS topics with links to picks and search.
 - **Author & country analytics** — research-area breakdown and affiliation views.

@@ -14,5 +14,4 @@ export function readSnapshot(name, fallback) {
 
 export const hub = readSnapshot("hub");
 export const enabled = (key) => hub.sections?.[key]?.enabled !== false;
-export const editionUrl = (id) => "conference.html?id=" + encodeURIComponent(id);
 export const areaUrl = (mode, area) => "area-picks.html?" + new URLSearchParams({ mode, area });

@@ -4,7 +4,7 @@
 
 ## 0. 如何使用本地图
 
-本仓库当前收录以下十个会议的 proceedings：**SOSP、OSDI、NSDI、ASPLOS、EuroSys、ISCA、FAST、USENIX Security、USENIX ATC、ICSE**。其中前九个是 OS 内核与系统研究的主要入口；ICSE 用于连接系统软件工程、测试和开发工具。
+首页的 Proceedings 栏提供 **SOSP、OSDI、NSDI、ASPLOS、EuroSys、ISCA、MLSys、FAST、USENIX Security、USENIX ATC** 的 dblp 入口。点击会议名可查看历届目录，点击年份或卷号可打开对应的论文集。
 
 “顶会”不是一个跨领域统一排名。本地图中的定位表示它对某类问题的**首选关注入口**，而不是排他性归属：例如存储论文也会发表在 SOSP/OSDI，内核安全论文也会发表在 ASPLOS 或 SOSP。
 
@@ -17,21 +17,21 @@ flowchart TD
     A -->|软硬件协同、CPU/内存/加速器| AR[ASPLOS / ISCA]
     A -->|隔离、漏洞、可信执行| SE[USENIX Security]
     A -->|生产系统与工程实践| AT[USENIX ATC]
-    A -->|测试、构建、开发者工具| IC[ICSE]
+    A -->|模型训练与推理服务| ML[MLSys]
     SO --> M[技术地图：选择主题]
     NE --> M
     ST --> M
     AR --> M
     SE --> M
     AT --> M
-    IC --> M
+    ML --> M
     M --> R[按关键词检索论文集与摘要]
 ```
 
 仓库内的直接入口：
 
 - [交互式技术地图](../website/tech-map.html)：按 OS 技术主题展开，点击节点会进入关键词检索或领域精选。
-- [会议论文集](../website/conference.html)：按 venue 与年份浏览完整 proceedings。
+- [MLSys 论文集](https://dblp.org/db/conf/mlsys/index.html) 以年份排列机器学习系统会议论文。
 - [站内搜索](../website/search.html)：跨 proceedings 和近期 arXiv 搜索标题与摘要。
 - [领域精选](../website/area-picks.html)：查看仓库分类器筛选出的近年论文。
 
@@ -48,7 +48,7 @@ flowchart TD
 | **FAST** | 数据如何可靠、高效地落盘、恢复与共享？ | VFS、块层、SSD/NVMe、文件系统、崩溃一致性 | `file system`, `NVMe`, `crash consistency`, `SSD` |
 | **USENIX Security** | 系统边界在哪里，如何抵御攻击？ | 内核内存安全、sandbox、TEE、容器与微隔离 | `kernel security`, `sandbox`, `TEE`, `memory safety` |
 | **USENIX ATC** | 有效的系统工程如何服务于生产负载？ | 高性能 I/O、部署、可观测性、存储与云 | `performance`, `I/O`, `cloud`, `observability` |
-| **ICSE** | 怎样让复杂系统可测试、可维护、可演进？ | 内核测试、静态分析、开发工作流、AI 辅助工程 | `testing`, `program analysis`, `debugging`, `developer tools` |
+| **MLSys** | 如何提高训练和推理效率？ | GPU 调度、显存分配、KV 缓存管理和分布式通信 | `serving`, `KV cache`, `offloading`, `scheduling` |
 
 ## 2. 从内核子系统出发的论文地图
 
@@ -153,7 +153,7 @@ flowchart TD
 5. **FAST** — *F2FS*：理解介质特性怎样塑造文件系统布局与回收策略。
 6. **USENIX Security** — 选择与当前产品威胁模型相符的一篇 sandbox/TEE/内存安全论文：先明确攻击面，再讨论机制。
 7. **USENIX ATC** — 选择一个可复用的生产系统：观察论文如何报告部署规模、故障、运维成本与性能收益。
-8. **ICSE** — 选择一篇测试、静态分析或 AI 辅助开发论文：将内核正确性纳入工程闭环。
+8. **MLSys** — 选择一篇推理服务论文，比较不同批大小下的首字延迟、吞吐量和显存占用。
 
 ## 4. 读一篇系统论文时必须画出的图
 

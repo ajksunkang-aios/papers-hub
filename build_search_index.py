@@ -75,7 +75,8 @@ def load_dblp_entries(web_data: Path, years: set[int]) -> list[dict[str, Any]]:
                     "year": paper_year,
                     "venue": paper.get("venue") or meta.get("short_name") or conf.get("short_name"),
                     "source": "dblp",
-                    "href": f"conference.html?id={conf['id']}",
+                    "conference_id": conf["id"],
+                    "href": f"https://dblp.org/db/conf/{conf['id'].rsplit('-', 1)[0]}/index.html",
                     "external_url": paper.get("dblp_url") or "",
                 }
             )

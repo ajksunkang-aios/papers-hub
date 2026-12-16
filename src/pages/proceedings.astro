@@ -1,74 +1,38 @@
 ---
 import Site from "../layouts/Site.astro";
 import Icon from "../components/Icon.astro";
-import { editionUrl, hub, readSnapshot } from "../lib/site.js";
+import EditionLinks from "../components/EditionLinks.astro";
+import { venues } from "../lib/proceedings.js";
 import "../styles/proceedings.css";
 
-interface Edition {
-  id: string;
-  short_name: string;
-  full_name: string;
-  year: number;
-  paper_count: number;
-}
-const { conferences }: { conferences: Edition[] } = readSnapshot("conferences", { conferences: [] });
-const order: string[] = hub.venue_order ?? [];
-const rank = (name: string) => order.includes(name) ? order.indexOf(name) : order.length;
-const countPapers = (editions: Edition[]) => editions.reduce((sum, e) => sum + e.paper_count, 0);
-const groups = Map.groupBy(conferences, e => e.id.replace(/-\d{4}$/, ""));
-const venues = Array.from(groups, ([slug, editions]) => {
-  editions.sort((a, b) => b.year - a.year);
-  const [latest] = editions;
-  return { slug, editions, latest, name: latest.short_name };
-}).sort((a, b) => rank(a.name) - rank(b.name));
-const count = (n: number, unit: string) => `${n.toLocaleString("en-US")} ${unit}${n === 1 ? "" : "s"}`;
+// Keep older bookmarks and filtered URLs usable. Every entry opens dblp.
 ---
 <Site page="proceedings" title="Conference proceedings">
   <header class="site-header wrap">
     <h1>Conference proceedings</h1>
+    <p class="lede">Select a venue for its complete dblp index, or open a year or volume directly.</p>
   </header>
   <main class="wrap proceedings">
-    <section class="toolbar toolbar-sticky" aria-label="Filter proceedings" hidden={!venues.length}>
+    <section class="toolbar toolbar-sticky" aria-label="Filter proceedings">
       <label class="search">
         <Icon name="search" size={19} />
         <span class="sr-only">Filter by venue or year</span>
-        <input id="conf-search" type="search" placeholder="Venue or year, e.g. SOSP 2025" autocomplete="off" />
+        <input id="conf-search" type="search" placeholder="Venue or year, e.g. SOSP 2026" autocomplete="off" />
       </label>
-      <p class="result-count" aria-live="polite">
-        {count(venues.length, "venue")} · {count(conferences.length, "edition")} · {count(countPapers(conferences), "paper")}
-      </p>
+      <p class="result-count" aria-live="polite">{venues.length} venues</p>
     </section>
-    {venues.map(({ slug, editions, latest, name }) => (
+    {venues.map(({ slug, editions, name, fullName, url }) => (
       <div class="venue" id={slug}>
-        <details>
-          <summary>
-            <Icon name="right" size={18} />
-            <span class="venue-name">
-              <strong>{name}</strong>
-              <span>{latest.full_name}</span>
-            </span>
-            <span class="venue-stats">
-              <span>{editions.length > 1 && editions.at(-1)!.year + "–"}{latest.year}</span>
-              <span>{count(editions.length, "edition")} · {count(countPapers(editions), "paper")}</span>
-            </span>
-          </summary>
-          <div class="venue-years">
-            {editions.map(({ id, year, paper_count }) => (
-              <a href={editionUrl(id)} data-papers={paper_count} aria-label={`${name} ${year}, ${count(paper_count, "paper")}`}>
-                {year}<small>{paper_count}</small>
-              </a>
-            ))}
-          </div>
-        </details>
-        <a class="venue-latest" href={editionUrl(latest.id)} aria-label={`${name} ${latest.year}, ${count(latest.paper_count, "paper")}`}>
-          <span>{latest.year}</span> <Icon name="arrow" />
-          <small>{count(latest.paper_count, "paper")}</small>
+        <a class="venue-name" href={url} target="_blank" rel="noopener noreferrer">
+          <strong>{name} <Icon name="external" size={15}/></strong>
+          <span>{fullName}</span>
         </a>
+        <div class="venue-years">
+          {editions.map(edition => <EditionLinks name={name} {...edition} />)}
+        </div>
       </div>
     ))}
-    <p class="empty" hidden={venues.length > 0}>
-      {venues.length ? "No matching proceedings." : "No proceedings are available."}
-    </p>
+    <p class="empty" hidden={venues.length > 0}>No matching proceedings.</p>
   </main>
   <script>
     const input = document.querySelector<HTMLInputElement>("#conf-search")!;
@@ -77,50 +41,26 @@ const count = (n: number, unit: string) => `${n.toLocaleString("en-US")} ${unit}
     const venues = Array.from(document.querySelectorAll<HTMLElement>(".venue"), row => ({
       row,
       name: row.querySelector(".venue-name")!.textContent!.toLowerCase(),
-      latest: row.querySelector<HTMLAnchorElement>(".venue-latest")!,
-      editions: Array.from(row.querySelectorAll<HTMLAnchorElement>(".venue-years a")),
+      editions: [...row.querySelectorAll<HTMLElement>("[data-year]")],
     }));
-    const count = (n: number, unit: string) => `${n.toLocaleString("en-US")} ${unit}${n === 1 ? "" : "s"}`;
 
     function filter() {
       const terms = input.value.toLowerCase().trim().split(/\s+/);
-      let groups = 0, matches = 0, papers = 0;
-      for (const { row, name, latest, editions } of venues) {
-        const visible = editions.filter(link => {
-          const text = name + " " + link.search.slice(4);
-          link.hidden = !terms.every(term => text.includes(term));
-          return !link.hidden;
-        });
-        row.hidden = !visible.length;
-        if (row.hidden) continue;
-        groups++;
-        matches += visible.length;
-        papers += visible.reduce((sum, link) => sum + Number(link.dataset.papers), 0);
-        const [first] = visible;
-        latest.href = first.href;
-        latest.ariaLabel = first.ariaLabel;
-        latest.querySelector("span")!.textContent = first.firstChild!.textContent;
-        latest.querySelector("small")!.textContent = count(Number(first.dataset.papers), "paper");
+      let matches = 0;
+      for (const { row, name, editions } of venues) {
+        for (const item of editions) {
+          item.hidden = !terms.every(term => (name + " " + item.dataset.year).includes(term));
+        }
+        row.hidden = editions.length ? editions.every(item => item.hidden) : !terms.every(term => name.includes(term));
+        if (!row.hidden) matches++;
       }
-      result.textContent = [count(groups, "venue"), count(matches, "edition"), count(papers, "paper")].join(" · ");
+      result.textContent = matches + (matches === 1 ? " venue" : " venues");
       empty.hidden = matches !== 0;
     }
 
-    function openVenue() {
-      const target = document.getElementById(location.hash.slice(1));
-      if (!target?.classList.contains("venue")) return;
-      if (input.value) {
-        input.value = "";
-        filter();
-      }
-      target.querySelector("details")!.open = true;
-      target.scrollIntoView();
-    }
     input.addEventListener("input", filter);
     const year = new URLSearchParams(location.search).get("year");
     if (year && /^\d{4}$/.test(year)) input.value = year;
     if (input.value) filter();
-    openVenue();
-    window.addEventListener("hashchange", openVenue);
   </script>
 </Site>

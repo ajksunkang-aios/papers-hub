@@ -37,7 +37,7 @@ python3 -m pip install -r requirements.txt
 
 `publish.sh` 会先更新 `public/data/`，再用 Astro 构建页面并启动 `dist/` 的静态服务。使用 `NO_SERVE=1 ./publish.sh` 可仅构建。配置了独立 `paths.site_dir` 的其他 hub 继续使用各自的静态目录。
 
-**年份窗口（默认）：** 已发表论文精选 `2023-2026`，arXiv 精选 `2025-2026`。可通过 `PICK_YEARS` 和 `ARXIV_PICK_YEARS` 覆盖。
+**年份窗口（默认）：** 已发表论文精选 `2023-2026`，arXiv 精选从 2025 年至当前年份。可通过 `PICK_YEARS` 和 `ARXIV_PICK_YEARS` 覆盖。
 
 **摘要 enrichment：** `publish.sh` 默认仅处理 `2025,2026` 年。全量回填：`ABSTRACT_ENRICH_YEARS=2023,2024,2025,2026 ./publish.sh`。跳过：`ABSTRACT_SKIP=1`。
 
@@ -61,9 +61,9 @@ python3 -m pip install -r requirements.txt
 
 ## 站点功能
 
-- **近期论文** — 按研究方向筛选 arXiv 论文，可按日期或关键词得分排序，支持就地展开摘要。
+- **近期论文** — 按方向汇总最近 7 天（UTC+8）的 arXiv 论文。按日期或关键词得分排列各组，展开标题旁的箭头可查看完整标题、作者和摘要。
 - **分方向精选** — 在已发表论文与预印本之间切换，进入方向页后可以筛选年份、搜索标题或作者。
-- **会议论文集** — 从首页进入最新一届，或到 `proceedings.html` 按会议和年份查询历届论文集。
+- **会议论文集** — 导航栏和首页的会议名称直达 dblp 历届目录。点击年份或卷号可直接打开当届论文列表。
 - **搜索** — 用 `/` 聚焦搜索框。全站搜索在输入两个字符后加载索引，匹配标题和已有摘要。
 - **技术地图** — 经典与扩展 OS 主题，可跳转至精选与搜索。
 - **会议日历** — 按方向筛选 [2027 年的 12 场会议](docs/2027-os-topconfs-timeline.zh-CN.md)，或切回 [2026 年](docs/2026-os-topconfs-timeline.zh-CN.md) 查看历届官网和当年收录的论文。

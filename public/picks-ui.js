@@ -1,4 +1,5 @@
 import { escapeHtml, formatTopArxivBadge } from "./shared.js";
+import { dblpProceedingsUrl } from "./dblp.js";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
@@ -23,8 +24,9 @@ export function renderPickRow(pick) {
   if (published && pick.dblp_url && pick.dblp_url !== url) {
     links.push(`<a href="${escapeHtml(pick.dblp_url)}" target="_blank" rel="noopener">dblp</a>`);
   }
-  if (pick.conference_id) {
-    links.push(`<a href="conference.html?id=${encodeURIComponent(pick.conference_id)}">Proceedings</a>`);
+  const proceedings = dblpProceedingsUrl(pick.conference_id);
+  if (proceedings) {
+    links.push(`<a href="${proceedings}" target="_blank" rel="noopener noreferrer">Proceedings</a>`);
   }
 
   const score = pick.display_score ?? pick.category_score;

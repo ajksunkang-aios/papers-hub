@@ -84,3 +84,10 @@ details[open] > summary .icon-down { transform: rotate(180deg); }
   .masthead-in { gap: 6px; }
 }
 @media (max-width: 360px) { .nav-utilities { display: none; } }
+.nav-proceedings .nav-dropdown a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+.nav-proceedings .icon-external { color: var(--muted); }

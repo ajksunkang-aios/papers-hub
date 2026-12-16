@@ -128,6 +128,14 @@ class Hub:
 
     def frontend_meta(self) -> dict[str, Any]:
         """Subset copied to website/data/hub.json for the static UI."""
+        venues = {v["short_name"]: v for v in self.venues_raw["venues"]}
+        # Proceedings is a curated directory. Historical paper data can include
+        # venues outside it, and dblp can have editions ahead of the local dump.
+        directory = [
+            {key: venues[name][key] for key in ("slug", "short_name", "full_name", "dblp_years")
+             if key in venues[name]}
+            for name in (self.venue_order or venues)
+        ]
         return {
             "id": self.id,
             "title": self.title,
@@ -135,6 +143,7 @@ class Hub:
             "tagline_timezone": self.meta.get("tagline_timezone", "UTC+8"),
             "lede": self.meta.get("lede", ""),
             "venue_order": self.venue_order,
+            "proceedings": directory,
             "pick_years": self.pick_years,
             "arxiv_pick_years": self.arxiv_pick_years,
             "timeline_year": self.meta.get("timeline_year"),
@@ -143,6 +152,7 @@ class Hub:
             "main_hub_url": self.meta.get("main_hub_url", ""),
             "sections": self.sections,
             "categories": {
+                "order": [c["id"] for c in self.categories.get("categories", [])],
                 "section_heading": self.categories.get("section_heading", ""),
                 "arxiv_mode_label": self.categories.get("arxiv_mode_label", ""),
                 "published_mode_label": self.categories.get("published_mode_label", ""),

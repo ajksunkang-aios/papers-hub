@@ -17,4 +17,4 @@
 | 通用人工智能 | [AAAI](https://aaai.org/conference/aaai/aaai-27/) | 2 月 16–23 日 | 加拿大蒙特利尔 |
 | 通用人工智能 | [NeurIPS](https://neurips.cc/Conferences/FutureMeetings) | 待公布 | 欧洲，城市待公布 |
 
-SOSP 的会期与地点已在系列官网公布。NeurIPS 暂时链接至官方后续会议安排。首页可切换到 [2026 年日历](2026-os-topconfs-timeline.zh-CN.md)，通过 **2026 papers** 查看站内已收录的当年论文。
+SOSP 的会期与地点已在系列官网公布。NeurIPS 暂时链接至官方后续会议安排。首页可切换到 [2026 年日历](2026-os-topconfs-timeline.zh-CN.md)，展开 **2026 papers** 直达 dblp 已收录的当届论文集。

@@ -4,13 +4,11 @@ import Icon from "../components/Icon.astro";
 import PaperFeed from "../components/PaperFeed.astro";
 import Calendar from "../components/Calendar.astro";
 import AreaIndex from "../components/AreaIndex.astro";
-import { hub, enabled, readSnapshot, editionUrl } from "../lib/site.js";
+import { hub, enabled } from "../lib/site.js";
+import { venues } from "../lib/proceedings.js";
+import EditionLinks from "../components/EditionLinks.astro";
 import "../styles/hub-home.css";
 
-const { conferences } = readSnapshot("conferences", { conferences: [] });
-const venues = [...new Set([...(hub.venue_order || []), ...conferences.map(c => c.short_name)])];
-const latest = venues.map(name => conferences.filter(c => c.short_name === name)
-  .sort((a, b) => b.year - a.year)[0]).filter(Boolean);
 const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
 ---
 <Site page="index">
@@ -41,17 +39,19 @@ const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
       </div>
       <aside class="library-aside">
         {enabled("timeline") && <Calendar />}
-        {enabled("conferences") && latest.length > 0 && (
+        {enabled("conferences") && venues.length > 0 && (
           <section id="proceedings">
             <header class="section-head">
               <h2>Proceedings</h2>
-              <a href="proceedings.html">All years <Icon name="arrow" /></a>
+              <span class="proceedings-source">dblp</span>
             </header>
-            {latest.map(c => (
-              <a class="edition" href={editionUrl(c.id)}>
-                <strong>{c.short_name}</strong> <span>{c.year}</span>
-                <span>{c.paper_count} papers</span> <Icon name="right" size={14} />
-              </a>
+            {venues.map(({ name, fullName, url, editions }) => (
+              <div class="edition">
+                <a class="venue-link" href={url} target="_blank" rel="noopener noreferrer" title={fullName + " on dblp"}>
+                  {name} <Icon name="external" size={14}/>
+                </a>
+                {editions[0] && <EditionLinks name={name} {...editions[0]} />}
+              </div>
             ))}
           </section>
         )}

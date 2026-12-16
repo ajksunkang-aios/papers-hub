@@ -40,6 +40,10 @@ class SearchIndexTests(unittest.TestCase):
         sample = payload["papers"][0]
         for key in ("id", "title", "source", "href"):
             self.assertIn(key, sample)
+        for paper in payload["papers"]:
+            if paper["source"] == "dblp":
+                self.assertTrue(paper["href"].startswith("https://dblp.org/db/conf/"))
+                self.assertIn("conference_id", paper)
 
 
 if __name__ == "__main__":

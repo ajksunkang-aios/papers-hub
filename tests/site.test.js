@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { dblpSeries, dblpVolumes } from "../public/dblp.js";
 
 const file = path => readFileSync("dist/" + path, "utf8");
 const snapshot = name => JSON.parse(file("data/" + name + ".json"));
@@ -36,12 +37,55 @@ test("internal links and stylesheets work on a project subpath", () => {
   }
 });
 
-test("the archive links to every edition with a valid snapshot", () => {
-  const html = file("proceedings.html");
-  const { conferences } = snapshot("conferences");
-  for (const { id } of conferences) {
-    assert.ok(html.includes('href="conference.html?id=' + encodeURIComponent(id) + '"'), id);
+test("weekly papers are grouped once per area and ordered by publication date", () => {
+  const news = snapshot("today-broadcast");
+  const html = file("index.html");
+  const feed = html.match(/<section class="paper-feed"[\s\S]*?<\/section>/)?.[0];
+  if (!snapshot("hub").sections.broadcast.enabled) return;
+  assert.match(feed, /Weekly update/);
+  assert.equal(Date.parse(news.window_end_utc8) - Date.parse(news.window_start_utc8), 6 * 86400000);
+  const topics = Map.groupBy(news.all_picks, p => p.category_id || "other");
+  const groups = [...feed.matchAll(/<div class="feed-group" data-topic="([^"]+)">([\s\S]*?)<\/ol>/g)];
+  assert.equal(groups.length, topics.size);
+  for (const [, topic, group] of groups) {
+    const rows = topics.get(topic).toSorted((a,b) => b.published.localeCompare(a.published));
+    const links = [...group.matchAll(/<a class="paper-title" href="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(links, rows.map(row => row.abs_url));
+    assert.equal((group.match(/<summary /g) || []).length, rows.length);
+    topics.delete(topic);
+  }
+  assert.equal(topics.size, 0);
+});
+
+test("proceedings menus, archive years and search all open dblp directly", () => {
+  const archive = file("proceedings.html");
+  const home = file("index.html");
+  const menu = home.match(/<details[^>]*class="nav-proceedings"[\s\S]*?<\/details>/)?.[0];
+  const sidebar = home.match(/<section id="proceedings"[\s\S]*?<\/section>/)?.[0];
+  const directory = snapshot("hub").proceedings;
+  assert.ok(directory.some(v => v.slug === "mlsys"));
+  assert.ok(!directory.some(v => v.slug === "icse"));
+  for (const part of [menu, sidebar, archive.match(/<main[\s\S]*?<\/main>/)?.[0]]) {
+    assert.ok(part);
+    assert.doesNotMatch(part, /icse|conference\.html|proceedings\.html/i);
+    for (const { slug } of directory) assert.ok(part.includes('href="' + dblpSeries(slug) + '"'), slug);
+    for (const [tag, url] of part.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)) {
+      assert.match(url, /^https:\/\/dblp\.org\/db\/conf\//);
+      assert.match(tag, /target="_blank"/);
+      assert.match(tag, /noopener/);
+    }
+  }
+  for (const { id, year } of snapshot("conferences").conferences) {
     assert.ok(existsSync("dist/data/" + id + ".json"), id);
+    const slug = id.replace(/-\d{4}$/, "");
+    if (!directory.some(v => v.slug === slug)) continue;
+    for (const { url } of dblpVolumes(slug, year)) assert.ok(archive.includes('href="' + url + '"'), id);
+  }
+  for (let year = 2019; year <= 2025; year++) assert.ok(archive.includes("mlsys/mlsys" + year + ".html"));
+  for (const group of snapshot("search.min").groups) {
+    if (group.source !== "dblp") continue;
+    if (group.venue.startsWith("ICSE")) assert.equal(group.href, "");
+    else assert.match(group.href, /^https:\/\/dblp\.org\/db\/conf\//);
   }
 });
 
@@ -76,7 +120,11 @@ test("the active calendar and its archives retain their respective official link
       assert.equal(anchors.length, 9);
       assert.ok(anchors.some(([, href, name]) =>
         name === "ACM SIGOPS ATC" && href === "https://atc.sigops.org/2026/"));
-      if (archived && events.some(e => e.in_dblp)) assert.match(panel, /href="proceedings\.html\?year=2026"/);
+      if (archived) {
+        assert.ok(panel.includes("2026 papers"));
+        assert.ok(panel.includes("dblp.org/db/conf/osdi/osdi2026.html"));
+        assert.ok(panel.includes("dblp.org/db/conf/asplos/asplos2026-2.html"));
+      }
     }
   }
 });

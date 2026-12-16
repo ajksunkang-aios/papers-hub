@@ -798,6 +798,8 @@ def main() -> int:
         not args.force
         and args.if_stale_hours is not None
         and out_json.is_file()
+        # CI can restore a newer crawl manifest alongside an older checkout.
+        and load_json(out_json).get("fetched_at") == manifest.get("last_success_at")
         and is_fresh(
             manifest,
             fingerprint=run_fp,
