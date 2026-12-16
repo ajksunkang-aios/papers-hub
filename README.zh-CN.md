@@ -66,7 +66,7 @@ python3 -m pip install -r requirements.txt
 - **会议论文集** — 从首页进入最新一届，或到 `proceedings.html` 按会议和年份查询历届论文集。
 - **搜索** — 用 `/` 聚焦搜索框。全站搜索在输入两个字符后加载索引，匹配标题和已有摘要。
 - **技术地图** — 经典与扩展 OS 主题，可跳转至精选与搜索。
-- **2026 顶会时间线（Markdown）** — [可直接集成的 Markdown 文档](docs/2026-os-topconfs-timeline.zh-CN.md)。
+- **会议日历** — 按方向筛选 [2027 年的 12 场会议](docs/2027-os-topconfs-timeline.zh-CN.md)，或切回 [2026 年](docs/2026-os-topconfs-timeline.zh-CN.md) 查看历届官网和当年收录的论文。
 - **作者与国家分析** — 研究方向分布与机构归属视图。
 
 新员工可从 [OS 内核与系统顶会论文地图](docs/OS_TOP_CONFERENCE_PAPER_MAP.zh-CN.md) 入门：它按当前收录的会议、内核子系统与站内检索入口组织代表论文和 12 周阅读路线。

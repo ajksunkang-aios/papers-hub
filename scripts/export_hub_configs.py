@@ -101,7 +101,7 @@ def export_os_kernel() -> None:
     }
     (hub_dir / "arxiv_policy.json").write_text(json.dumps(arxiv_policy, indent=2) + "\n", encoding="utf-8")
     shutil.copy(ROOT / "venues.json", hub_dir / "venues.json")
-    shutil.copy(ROOT / "conference_timeline_2026.json", hub_dir / "conference_timeline.json")
+    # The conference calendar and its archives are curated directly in the hub.
     print(f"Updated {hub_dir}")
 
 

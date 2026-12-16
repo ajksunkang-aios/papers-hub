@@ -63,18 +63,16 @@ run_daily() {
 
     if [[ $DBLP_DOWNLOAD_RC -eq 0 ]]; then
       run "dblp build" "$PYTHON" parse_dblp_xml.py "${HUB_FLAG[@]}" --build-website --if-stale
-      run "conference timeline" "$PYTHON" build_conference_timeline.py "${HUB_FLAG[@]}"
     else
       echo "=== skip dblp build (download failed; using committed public/data/*.json) ==="
-      if [[ -f "$ROOT/public/data/conferences.json" ]]; then
-        run "conference timeline" "$PYTHON" build_conference_timeline.py "${HUB_FLAG[@]}"
-      else
+      if [[ ! -f "$ROOT/public/data/conferences.json" ]]; then
         echo "  WARNING: no cached conferences.json; dblp-dependent views will be stale"
       fi
     fi
   else
     echo "=== skip dblp (DAILY_SKIP_DBLP=1) ==="
   fi
+  run "conference timeline" "$PYTHON" build_conference_timeline.py "${HUB_FLAG[@]}"
 
   if [[ "${DAILY_SKIP_ARXIV:-0}" != "1" ]]; then
     ARXIV_FLAGS=(--years "$ARXIV_PICK_YEARS" --os-max 120 --cl-max 180)

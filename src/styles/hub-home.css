@@ -53,7 +53,7 @@
 .section-head h2 { font-size: 1.9rem; }
 .library-aside h2 { font-size: 1.54rem; line-height: 35px; }
 .library-columns ol { margin: 0; padding: 0; list-style: none; }
-.feed-controls, .feed-controls label, .byline, .paper-actions a, .paper-actions summary, .expand, .calendar-year, .edition, .areas summary, .area-sources { display: flex; align-items: center; }
+.feed-controls, .feed-controls label, .byline, .paper-actions a, .paper-actions summary, .expand, .edition, .areas summary, .area-sources { display: flex; align-items: center; }
 .feed-controls { gap: 10px; }
 .feed-controls label {
   position: relative;
@@ -117,35 +117,84 @@
 .paper-feed .expand { border: 1px solid var(--border); }
 .expand[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .expand:hover { background: var(--accent-soft); }
-.calendar-year { gap: 7px; font-size: .87rem; color: var(--muted); }
-.calendar-summary {
+#timeline-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  container-type: inline-size;
+}
+#timeline-heading { margin-right: auto; }
+.calendar-toggle + label {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: .86rem;
+  font-weight: 550;
+  line-height: 31px;
+  padding-inline: 10px;
+  border-radius: 5px;
+}
+.calendar-toggle + label:hover { color: var(--accent); }
+.calendar-toggle:focus-visible + label { outline: 2px solid var(--accent); }
+.calendar-toggle:checked + label { color: var(--accent-strong); background: var(--accent-soft); }
+.calendar-toggle:not(:checked) + label + .calendar-panel { display: none; }
+.calendar-panel {
+  order: 1;
+  flex: 0 0 100%;
+  min-width: 0;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-strong);
+}
+.calendar-controls, .calendar-summary, .calendar-filter, .calendar-controls a {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 13px;
+}
+.calendar-controls {
+  justify-content: space-between;
   font-size: .82rem;
   color: var(--muted);
+  margin-bottom: 5px;
 }
+.calendar-summary { white-space: nowrap; }
 .calendar-summary .icon { color: var(--timeline); }
-.calendar-summary:not([hidden]) + #timeline-events { padding-top: 4px; }
-.calendar-summary:not([hidden]) + #timeline-events a { padding-block: 8px; }
-#timeline-events { padding-top: 12px; }
-#timeline-events a {
+.calendar-filter { position: relative; min-width: 0; color: var(--ink-soft); }
+.calendar-filter select {
+  font-weight: 550;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 5px 20px 5px 23px;
+  text-overflow: ellipsis;
+}
+.calendar-filter .icon { position: absolute; pointer-events: none; }
+.calendar-filter .icon-down { right: 0; }
+.calendar-filter:hover { color: var(--accent); }
+.calendar-filter select:has(option[value=""]:checked) { width: 104px; }
+@container (max-width: 320px) {
+  #timeline-heading { font-size: 1.32rem; }
+  .calendar-toggle + label { padding-inline: 7px; }
+  .calendar-controls { font-size: .78rem; }
+  .calendar-filter .icon-filter { display: none; }
+  .calendar-filter select { padding-left: 0; }
+  .calendar-filter select:has(option[value=""]:checked) { width: 78px; }
+}
+.timeline-events a {
   display: grid;
   align-items: center;
   grid-template-columns: 98px 1fr auto;
   gap: 10px;
   color: inherit;
   position: relative;
-  padding: 12px 0;
+  padding: 8px 0;
 }
-#timeline-events time {
+.calendar-date {
   font-size: .815rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
-#timeline-events div { position: relative; padding-left: 21px; }
-#timeline-events div::before {
+.timeline-events div { position: relative; padding-left: 21px; }
+.timeline-events div::before {
   content: "";
   position: absolute;
   left: 0;
@@ -158,7 +207,7 @@
   box-shadow: 0 0 0 4px #fff;
   border-radius: 50%;
 }
-#timeline-events a::before {
+.timeline-events a::before {
   content: "";
   position: absolute;
   left: 111px;
@@ -167,17 +216,19 @@
   bottom: 0;
   background: #c9d7f0;
 }
-#timeline-events li:nth-child(1 of :not([hidden])) a::before { top: 50%; }
-#timeline-events li:nth-last-child(1 of :not([hidden])) a::before { bottom: 50%; }
-#timeline-events strong, .edition strong { font-size: .93rem; font-weight: 600; }
-#timeline-events div span { display: block; font-size: .82rem; color: var(--muted); }
-#timeline-events .icon-external { color: var(--muted); }
-#timeline-events a:is(:hover, :focus-visible),
-#timeline-events a:is(:hover, :focus-visible) .icon-external,
+.timeline-events li:nth-child(1 of :not([hidden])) a::before { top: 50%; }
+.timeline-events li:nth-last-child(1 of :not([hidden])) a::before { bottom: 50%; }
+.timeline-events strong, .edition strong { font-size: .93rem; font-weight: 600; }
+.timeline-events div span { display: block; font-size: .82rem; color: var(--muted); }
+.timeline-events .icon-external { color: var(--muted); }
+.timeline-events a:is(:hover, :focus-visible),
+.timeline-events a:is(:hover, :focus-visible) .icon-external,
 .edition:hover { color: var(--accent); text-decoration: none; }
-#timeline-events li[data-state] div::before { background: var(--accent); border-color: var(--accent); }
-#timeline-events li[data-state] time { color: var(--accent); }
-#timeline-events li[data-state] time::after { content: attr(data-state); display: block; font-size: .75rem; }
+.timeline-events li[data-current] div::before { background: var(--accent); border-color: var(--accent); }
+.timeline-events li[data-current] .calendar-date { color: var(--accent); }
+.calendar-date small:not(:empty) { display: block; font-size: .75rem; font-weight: 550; }
+.date-tba { color: var(--muted); }
+.timeline-events li:not([data-start]) div::before { border-style: dashed; border-color: var(--muted); }
 .library-aside .icon-right { color: #8390a7; }
 .library-aside .expand { margin-top: 8px; font-size: .84rem; background: var(--surface-soft); }
 .library-aside .expand:hover { background: var(--accent-soft); }
@@ -251,5 +302,5 @@
 }
 
 @media (scripting: none) {
-  .feed-controls, .copy { display: none; }
+  .feed-controls, .calendar-filter, .copy { display: none; }
 }

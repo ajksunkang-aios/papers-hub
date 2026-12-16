@@ -39,7 +39,12 @@ papers-hub/
 
 5. **Edit `arxiv_policy.json`** ? feeds, scoring, broadcast rules.
 
-6. **Edit `conference_timeline.json`** for the homepage calendar. Set each event's `official_url` to the HTTPS homepage for that year's conference. The `slug` matches proceedings metadata independently of this link.
+6. **Edit `conference_timeline.json`** for the homepage calendar.
+   - Match `year` to `timeline_year` in `hub.json`. The builder joins proceedings by year and venue slug.
+   - Use the official HTTPS conference page for `official_url`. If the edition site is pending, use the organizer's schedule. Set both `event_start` and `event_end` to `null` until dates are announced.
+   - To enable filtering, map each area name to a list of venue slugs in `areas`. Assign each event once.
+   - To retain a prior schedule, save it as `conference_timeline_YYYY.json` in the same hub directory. List its year in `archive_years` on the active calendar, newest first.
+   - Regenerate the snapshots with `python3 scripts/sync_hub_meta.py --hub my-area` and `python3 build_conference_timeline.py --hub my-area` before building the site.
 
 7. **Bootstrap the static site** (once per hub):
 

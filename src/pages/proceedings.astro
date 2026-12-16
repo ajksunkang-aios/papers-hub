@@ -117,6 +117,8 @@ const count = (n: number, unit: string) => `${n.toLocaleString("en-US")} ${unit}
       target.scrollIntoView();
     }
     input.addEventListener("input", filter);
+    const year = new URLSearchParams(location.search).get("year");
+    if (year && /^\d{4}$/.test(year)) input.value = year;
     if (input.value) filter();
     openVenue();
     window.addEventListener("hashchange", openVenue);

@@ -63,6 +63,7 @@ Remove cron: `crontab -e` and delete lines containing `papers-hub`.
 
 - **Recent papers** — filter arXiv papers by research area, sort by date or keyword score and expand abstracts inline.
 - **Research areas** — browse published papers or preprints. Open an area to filter by year, title or author.
+- **Conference calendar** — filter 2027 meetings by area or switch to 2026 for the archived schedule and a shortcut to that year's indexed papers.
 - **Conference proceedings** — filter by venue and year at `proceedings.html`, or jump to the latest edition from the home page.
 - **Search** — press `/` to focus search. The search index loads on demand after two characters.
 - **Technology map** — classic and extended OS topics with links to picks and search.

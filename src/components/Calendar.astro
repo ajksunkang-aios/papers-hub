@@ -2,9 +2,8 @@
 import Icon from "./Icon.astro";
 import { readSnapshot } from "../lib/site.js";
 
-const { events = [], year } = readSnapshot("conference-timeline", {});
-const archived = events.every(event => event.status === "past");
-const entries = archived ? events.toReversed() : events;
+const current = readSnapshot("conference-timeline", { events: [] });
+const calendars = [current, ...(current.archives || [])].filter(calendar => calendar.events.length);
 const formatter = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 function dates(start: string, end: string) {
   const first = formatter.format(new Date(start));
@@ -13,59 +12,90 @@ function dates(start: string, end: string) {
   return first + "–" + (sameMonth ? Number(end.slice(-2)) : formatter.format(new Date(end)));
 }
 ---
-{entries.length > 0 && (
+{calendars.length > 0 && (
   <section id="timeline-section" aria-labelledby="timeline-heading">
-    <header class="section-head">
-      <h2 id="timeline-heading">Conference calendar</h2>
-      <span class="calendar-year"><Icon name="calendar" size={17} />{year}</span>
-    </header>
-    <p class="calendar-summary" hidden={!archived}>
-      <Icon name="check" /> {entries.length} {entries.length === 1 ? "conference" : "conferences"} completed
-    </p>
-    <ol id="timeline-events">
-      {entries.map(ev => (
-        <li data-start={ev.event_start} data-end={ev.event_end || ev.event_start}>
-          <a href={ev.official_url} target="_blank" rel="noopener noreferrer"
-             title={ev.short_name + " " + year + " official website"}>
-            <time datetime={ev.event_start}>{dates(ev.event_start, ev.event_end)}</time>
-            <div><strong>{ev.short_name}</strong><span>{ev.location}</span></div>
-            <Icon name="external" size={15} />
-            <span class="sr-only">Official website (opens in a new tab)</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-    {!archived && <button type="button" id="calendar-more" class="expand" aria-expanded="false" aria-controls="timeline-events" hidden>
-      <span>View full calendar</span><Icon name="down" />
-    </button>}
+    <h2 id="timeline-heading">Conference calendar</h2>
+    {calendars.map(({ year, events, areas = [] }, i) => {
+      const archived = events.every(ev => ev.status === "past");
+      const entries = archived ? events.toReversed() : events;
+      const count = entries.length + (entries.length === 1 ? " conference" : " conferences");
+      return <>
+        <input class="calendar-toggle sr-only" type="radio" name="calendar-year" id={"year-" + year}
+               checked={i === 0} aria-controls={"calendar-" + year} />
+        <label for={"year-" + year}>{year}</label>
+        <div class="calendar-panel" id={"calendar-" + year} data-archived={String(archived)}>
+          <div class="calendar-controls">
+            {!archived && areas.length > 0 && (
+              <label class="calendar-filter">
+                <Icon name="filter" size={15}/>
+                <select aria-label="Filter conferences by area">
+                  <option value="">All areas</option>
+                  {areas.map(area => <option value={area}>{area}</option>)}
+                </select>
+                <Icon name="down" size={14}/>
+              </label>
+            )}
+            <span class="calendar-summary" aria-live="polite">
+              {archived && <Icon name="check" />} {count}{archived && " completed"}
+            </span>
+            {archived && events.some(ev => ev.conference_id) && (
+              <a href={"proceedings.html?year=" + year}>{year} papers <Icon name="arrow" size={14}/></a>
+            )}
+          </div>
+          <ol class="timeline-events">
+            {entries.map(ev => (
+              <li data-start={ev.event_start} data-end={ev.event_end} data-area={ev.area}>
+                <a href={ev.official_url} target="_blank" rel="noopener noreferrer"
+                   title={ev.short_name + " " + year + " official website"}>
+                  <span class="calendar-date">
+                    {ev.event_start
+                      ? <time datetime={ev.event_start}>{dates(ev.event_start, ev.event_end)}</time>
+                      : <span class="date-tba">Date TBA</span>}
+                    <small></small>
+                  </span>
+                  <div><strong>{ev.short_name}</strong><span>{ev.location}</span></div>
+                  <Icon name="external" size={15} />
+                  <span class="sr-only">Official website (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </>;
+    })}
   </section>
 )}
 <script>
-  // A completed calendar is already rendered in full, most recent first.
-  const more = document.getElementById("calendar-more");
-  if (more) {
-    const events = document.getElementById("timeline-events")!;
-    const items = [...events.querySelectorAll("li")];
-    const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-    const next = items.findIndex(item => item.dataset.end! >= today);
-    if (next === -1) {
-      // The last event may have ended between static builds.
-      events.replaceChildren(...items.reverse());
-      document.querySelector<HTMLElement>(".calendar-summary")!.hidden = false;
-    } else {
-      const event = items[next];
-      event.dataset.state = event.dataset.start! <= today ? "In progress" : "Next";
-      if (items.length > 5) {
-        const start = Math.min(next, items.length - 5);
-        const toggle = (open: boolean) => {
-          items.forEach((el, i) => el.hidden = !open && (i < start || i >= start + 5));
-          more.setAttribute("aria-expanded", String(open));
-          more.querySelector("span")!.textContent = open ? "Show less" : "View full calendar";
-        };
-        more.hidden = false;
-        toggle(false);
-        more.addEventListener("click", () => toggle(more.getAttribute("aria-expanded") !== "true"));
-      }
+  // Keep the static calendar usable between daily builds and across overlapping events.
+  const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  for (const panel of document.querySelectorAll<HTMLElement>('.calendar-panel[data-archived="false"]')) {
+    const list = panel.querySelector("ol")!;
+    const items = [...list.querySelectorAll("li")];
+    const summary = panel.querySelector<HTMLElement>(".calendar-summary")!;
+    const filter = panel.querySelector("select");
+    if (items.every(item => item.dataset.end && item.dataset.end < today)) {
+      list.replaceChildren(...items.reverse());
+      if (filter) filter.parentElement!.hidden = true;
+      summary.append(" completed");
+      continue;
     }
+
+    function update() {
+      const visible = items.filter(item => {
+        item.hidden = !!filter?.value && item.dataset.area !== filter.value;
+        return !item.hidden;
+      });
+      const next = visible.find(item => item.dataset.end && item.dataset.end >= today);
+      for (const item of visible) {
+        const { start, end } = item.dataset;
+        const active = start && end && start <= today && today <= end;
+        const state = active ? "In progress" : item === next ? "Next" : "";
+        item.toggleAttribute("data-current", !!state);
+        item.querySelector("small")!.textContent = state;
+      }
+      summary.textContent = visible.length + (visible.length === 1 ? " conference" : " conferences");
+    }
+    filter?.addEventListener("change", update);
+    update();
   }
 </script>

@@ -30,7 +30,7 @@
 
 ---
 
-配置源：[`hubs/os-kernel/conference_timeline.json`](../hubs/os-kernel/conference_timeline.json)。
+配置源为 [2026 年会议日历](../hubs/os-kernel/conference_timeline_2026.json)。
 
 ## 二、部门发表论文（2020–2026）
 
