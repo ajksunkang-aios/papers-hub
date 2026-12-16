@@ -20,10 +20,23 @@ test("home serves papers and links in HTML without requesting data or remote fon
   let bytes = gzipSync(html).length;
   for (const asset of assets) {
     assert.doesNotMatch(asset, /\.json|^https?:/);
-    bytes += gzipSync(file(asset.split("?")[0])).length;
+    // A preloaded font is binary. Counting decoded text distorts its cost.
+    bytes += gzipSync(readFileSync("dist/" + asset.split("?")[0])).length;
   }
   // Leave headroom for longer arXiv weeks. The former page used ~865 KiB.
   assert.ok(bytes < 128 * 1024, "Homepage resources exceed 128 KiB gzip (" + bytes + " bytes)");
+});
+
+test("the UI preloads one local variable font and ships its license", () => {
+  const html = file("index.html");
+  const fonts = [...html.matchAll(/<link [^>]*as="font"[^>]*>/g)];
+  assert.equal(fonts.length, 1);
+  const [tag] = fonts[0];
+  const href = tag.match(/href="([^"]+)"/)[1];
+  assert.match(tag, /crossorigin="anonymous"/);
+  assert.ok(html.includes('url("' + href + '")'));
+  assert.equal(readFileSync("dist/" + href).toString("ascii", 0, 4), "wOF2");
+  assert.match(file("fonts/ibm-plex-sans-OFL.txt"), /SIL Open Font License/i);
 });
 
 test("internal links and stylesheets work on a project subpath", () => {

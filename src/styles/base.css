@@ -15,9 +15,8 @@
   --shadow-sm: 0 1px 3px #233d6b0a;
   --shadow-md: 0 4px 12px #233d6b12;
   --shadow-lg: 0 8px 22px #18345f1a;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   --font: var(--sans);
-  --serif: Georgia, "Times New Roman", serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --timeline: #146a62;
   --gutter: clamp(20px, 4vw, 64px);
@@ -39,7 +38,7 @@ a { color: var(--accent); text-decoration: none; text-underline-offset: 3px; }
 a:hover { color: var(--accent-strong); text-decoration: underline; }
 p, h1, h2, h3, h4 { margin: 0; }
 h1, h2, h3, p, li { overflow-wrap: anywhere; }
-h1, h2 { font-family: var(--serif); font-weight: 500; line-height: 1.15; letter-spacing: -.035em; }
+h1, h2 { font-weight: 630; line-height: 1.2; letter-spacing: -.03em; }
 h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
 h2 { font-size: 1.65rem; }
 .icon { flex: none; vertical-align: middle; }

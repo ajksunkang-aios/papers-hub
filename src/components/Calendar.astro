@@ -2,6 +2,7 @@
 import { venues } from "../lib/proceedings.js";
 import EditionLinks from "./EditionLinks.astro";
 import Icon from "./Icon.astro";
+import ListToggle from "./ListToggle.astro";
 import { readSnapshot } from "../lib/site.js";
 
 const current = readSnapshot("conference-timeline", { events: [] });
@@ -15,8 +16,8 @@ function dates(start: string, end: string) {
 }
 ---
 {calendars.length > 0 && (
-  <section id="timeline-section" aria-labelledby="timeline-heading">
-    <h2 id="timeline-heading">Conference calendar</h2>
+  <section id="timeline-section" aria-labelledby="timeline-heading" style={`--calendar-count:${calendars.length}`}>
+    <h2 id="timeline-heading"><Icon name="calendar" size={21}/>Conference calendar</h2>
     {calendars.map(({ year, events, areas = [] }, i) => {
       const archived = events.every(ev => ev.status === "past");
       const papers = venues.flatMap(({ slug, name, editions }) => {
@@ -58,7 +59,7 @@ function dates(start: string, end: string) {
               </details>
             )}
           </div>
-          <ol class="timeline-events">
+          <ol class="timeline-events" id={"calendar-events-" + year}>
             {entries.map(ev => (
               <li data-start={ev.event_start} data-end={ev.event_end} data-area={ev.area}>
                 <a href={ev.official_url} target="_blank" rel="noopener noreferrer"
@@ -76,6 +77,7 @@ function dates(start: string, end: string) {
               </li>
             ))}
           </ol>
+          <ListToggle controls={"calendar-events-" + year} label={count} />
         </div>
       </>;
     })}

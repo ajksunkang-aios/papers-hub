@@ -61,6 +61,8 @@ Remove cron: `crontab -e` and delete lines containing `papers-hub`.
 
 ## Site features
 
+Recent papers and the conference calendar each preview four entries. Choose **Show all** to expand either list for this tab. Selecting an area shows all matching entries.
+
 - **Recent papers** — browse the last seven calendar days of arXiv papers (UTC+8) by topic. Sort within each topic by date or score and expand any row for authors and the abstract.
 - **Research areas** — choose a year and switch between Published and arXiv. Each row shows the venue or preprint date and links to a PDF when available. Expand a row for authors and sources, or open the full list to combine years and search by title or author.
 - **Conference calendar** — filter either 2026 or 2027 by research area and see the matching conference count. Each meeting links to its official website. The 2026 archive also links to indexed proceedings.
@@ -68,6 +70,8 @@ Remove cron: `crontab -e` and delete lines containing `papers-hub`.
 - **Search** — press `/` to focus search. The search index loads on demand after two characters.
 - **Technology map** — classic and extended OS topics with links to picks and search.
 - **Author & country analytics** — research-area breakdown and affiliation views.
+
+The site serves IBM Plex Sans locally from [Fontsource 5.3.1](https://www.npmjs.com/package/@fontsource-variable/ibm-plex-sans/v/5.3.1) under the [SIL Open Font License](public/fonts/ibm-plex-sans-OFL.txt).
 
 ## Multiple research areas
 

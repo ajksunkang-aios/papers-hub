@@ -34,7 +34,7 @@ const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
       </div>
     </header>
     <div class="wrap wrap-wide library-columns">
-      <div>
+      <div class="library-papers">
         {enabled("broadcast") && <PaperFeed />}
         {enabled("top_picks") && <AreaIndex />}
       </div>
@@ -43,7 +43,7 @@ const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
         {enabled("conferences") && venues.length > 0 && (
           <section id="proceedings" data-proceedings>
             <header class="section-head">
-              <h2>Proceedings</h2>
+              <h2><Icon name="books" size={21}/>Proceedings</h2>
               <div class="proceedings-controls">
                 <span class="proceedings-source">dblp</span>
                 <ProceedingsYear latest />
@@ -77,7 +77,4 @@ const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
     padding-bottom: 9px;
   }
   #proceedings[data-all-years] .venue-link { padding-bottom: 2px; }
-  @media (max-width: 370px) {
-    .proceedings-source { display: none; }
-  }
 </style>

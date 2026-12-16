@@ -2,6 +2,7 @@
 import YearSelect from "./YearSelect.astro";
 import Asset from "./Asset.astro";
 import AreaResults from "./AreaResults.astro";
+import Icon from "./Icon.astro";
 import { areaPreviews, readAreaDirectory } from "../lib/picks.js";
 import "../styles/pick-row.css";
 
@@ -10,7 +11,7 @@ const { directory, years } = readAreaDirectory();
 {directory.length > 0 && <section id="top-picks-section" class="areas">
   {directory.map(s => <span class="area-anchor" id={"top-picks-" + s.mode}></span>)}
   <header class="section-head">
-    <h2>Research areas</h2>
+    <h2><Icon name="areas" size={22}/>Research areas</h2>
     <div class="area-controls">
       <div class="area-sources" role="group" aria-label="Paper source">
         {directory.map(s => <a href={"#top-picks-" + s.mode}>{s.title}</a>)}

@@ -1,0 +1,45 @@
+---
+import Icon from "./Icon.astro";
+interface Props { controls: string; label: string }
+const { controls, label } = Astro.props;
+---
+<button class="list-toggle" type="button" hidden aria-controls={controls}>
+  <span>Show all {label}</span><span>Show fewer</span><Icon name="down" />
+</button>
+<script>
+  // Wait for the calendar to mark the next meeting and the feed to restore its order.
+  document.addEventListener("DOMContentLoaded", () => {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(".list-toggle")) {
+      const list = document.getElementById(button.getAttribute("aria-controls")!)!;
+      const panel = button.parentElement!;
+      const storageKey = "expanded:" + list.id;
+      let expanded = false;
+      try { expanded = sessionStorage.getItem(storageKey) === "true"; } catch {}
+
+      function update() {
+        const rows = [...list.querySelectorAll("li")];
+        const limit = 4;
+        const next = rows.findIndex(row => row.hasAttribute("data-current"));
+        const start = Math.max(0, Math.min(next, rows.length - limit));
+        // A specific area or sort order should show all matching rows.
+        const filtered = [...panel.querySelectorAll("select")].some(select => select.selectedIndex > 0);
+        button.hidden = filtered || rows.length <= limit;
+        const preview = !button.hidden && !expanded;
+        button.setAttribute("aria-expanded", String(!preview));
+        list.toggleAttribute("data-preview", preview);
+        rows.forEach((row, index) => {
+          row.toggleAttribute("data-outside-preview", preview && (index < start || index >= start + limit));
+        });
+      }
+
+      button.addEventListener("click", () => {
+        expanded = !expanded;
+        try { sessionStorage.setItem(storageKey, String(expanded)); } catch {}
+        update();
+        if (!expanded) button.closest("section")?.scrollIntoView({ block: "nearest" });
+      });
+      panel.addEventListener("change", update);
+      update();
+    }
+  });
+</script>

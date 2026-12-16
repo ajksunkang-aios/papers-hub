@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import ListToggle from "./ListToggle.astro";
 import { hub, readSnapshot, areaUrl } from "../lib/site.js";
 
 const data = readSnapshot("today-broadcast", {});
@@ -24,7 +25,7 @@ const period = data.window_start_utc8 && data.window_end_utc8
 <section class="paper-feed" id="broadcast-section" aria-labelledby="broadcast-heading">
   <header class="section-head">
     <div>
-      <h2 id="broadcast-heading">Recent papers</h2>
+      <h2 id="broadcast-heading"><Icon name="papers" size={22}/>Recent papers</h2>
       <p class="feed-period" title="Publication dates in UTC+8">
         Weekly update{period && <> · {period}</>}
         <span aria-live="polite" id="feed-count">{papers.length} {papers.length === 1 ? "paper" : "papers"}</span>
@@ -82,6 +83,7 @@ const period = data.window_start_utc8 && data.window_end_utc8
       </div>
     ))}
   </div>
+  <ListToggle controls="broadcast-list" label={papers.length + " papers" + (topics.length > 1 ? " across " + topics.length + " areas" : "")} />
   {papers.length === 0 && <p class="empty">No matching arXiv papers this week. Browse the research areas below.</p>}
   <span id="copy-status" role="status" class="sr-only"></span>
 </section>

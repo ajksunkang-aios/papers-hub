@@ -61,6 +61,8 @@ python3 -m pip install -r requirements.txt
 
 ## 站点功能
 
+近期论文和会议日历默认各预览 4 条。点击 **Show all** 可展开全部，在当前标签页内保留展开状态。按研究方向筛选后会显示全部匹配项。
+
 - **近期论文** — 按方向汇总最近 7 天（UTC+8）的 arXiv 论文。按日期或关键词得分排列各组，展开标题旁的箭头可查看完整标题、作者和摘要。
 - **分方向精选** — 先选年份，再切换 Published 和 arXiv，所选年份会保留。每行显示会议或预印本日期，提供可用的 PDF 链接。展开可查看作者及来源，进入方向页还可多选年份、搜索标题或作者。
 - **会议论文集** — 可选择各会议最新收录的一届、全部年份或指定年份。会议名称直达 dblp 历届目录，年份和卷号直达对应论文列表。
@@ -70,6 +72,8 @@ python3 -m pip install -r requirements.txt
 - **作者与国家分析** — 研究方向分布与机构归属视图。
 
 新员工可从 [OS 内核与系统顶会论文地图](docs/OS_TOP_CONFERENCE_PAPER_MAP.zh-CN.md) 入门：它按当前收录的会议、内核子系统与站内检索入口组织代表论文和 12 周阅读路线。
+
+站点自托管 IBM Plex Sans 字体，来自 [Fontsource 5.3.1](https://www.npmjs.com/package/@fontsource-variable/ibm-plex-sans/v/5.3.1)，随附 [SIL Open Font License](public/fonts/ibm-plex-sans-OFL.txt)。
 
 ## 多研究方向
 
