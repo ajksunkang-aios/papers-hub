@@ -1,63 +1,81 @@
 {
   "year": 2026,
   "range_start": "2026-01-01",
-  "range_end": "2026-12-15",
+  "range_end": "2026-12-31",
   "events": [
     {
       "slug": "fast",
       "short_name": "FAST",
       "event_start": "2026-02-24",
       "event_end": "2026-02-26",
-      "location": "Santa Clara, CA"
+      "location": "Santa Clara, CA",
+      "official_url": "https://www.usenix.org/conference/fast26"
     },
     {
       "slug": "asplos",
       "short_name": "ASPLOS",
       "event_start": "2026-03-22",
       "event_end": "2026-03-26",
-      "location": "Pittsburgh, PA"
+      "location": "Pittsburgh, PA",
+      "official_url": "https://www.asplos-conference.org/asplos2026/"
     },
     {
       "slug": "eurosys",
       "short_name": "EuroSys",
       "event_start": "2026-04-27",
       "event_end": "2026-04-30",
-      "location": "Edinburgh, UK"
+      "location": "Edinburgh, UK",
+      "official_url": "https://2026.eurosys.org/"
     },
     {
       "slug": "nsdi",
       "short_name": "NSDI",
       "event_start": "2026-05-04",
       "event_end": "2026-05-06",
-      "location": "Renton, WA"
+      "location": "Renton, WA",
+      "official_url": "https://www.usenix.org/conference/nsdi26"
     },
     {
       "slug": "isca",
       "short_name": "ISCA",
       "event_start": "2026-06-27",
       "event_end": "2026-07-01",
-      "location": "Raleigh, NC"
+      "location": "Raleigh, NC",
+      "official_url": "https://www.iscaconf.org/isca2026/index.php"
     },
     {
       "slug": "osdi",
       "short_name": "OSDI",
       "event_start": "2026-07-13",
       "event_end": "2026-07-15",
-      "location": "Seattle, WA"
+      "location": "Seattle, WA",
+      "official_url": "https://www.usenix.org/conference/osdi26"
     },
     {
       "slug": "uss",
       "short_name": "USENIX Security",
+      "rail_label": "Sec",
       "event_start": "2026-08-12",
       "event_end": "2026-08-14",
-      "location": "Baltimore, MD"
+      "location": "Baltimore, MD",
+      "official_url": "https://www.usenix.org/conference/usenixsecurity26"
     },
     {
       "slug": "sosp",
       "short_name": "SOSP",
       "event_start": "2026-09-29",
       "event_end": "2026-10-02",
-      "location": "Prague, Czechia"
+      "location": "Prague, Czechia",
+      "official_url": "https://www.sigops.org/s/conferences/sosp/2026/"
+    },
+    {
+      "slug": "atc",
+      "short_name": "ACM SIGOPS ATC",
+      "rail_label": "ATC",
+      "event_start": "2026-11-15",
+      "event_end": "2026-11-18",
+      "location": "Shatin, Hong Kong",
+      "official_url": "https://atc.sigops.org/2026/"
     }
   ]
 }

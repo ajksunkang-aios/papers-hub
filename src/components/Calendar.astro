@@ -1,59 +1,71 @@
 ---
 import Icon from "./Icon.astro";
-import { readSnapshot, editionUrl } from "../lib/site.js";
+import { readSnapshot } from "../lib/site.js";
+
 const { events = [], year } = readSnapshot("conference-timeline", {});
-const formatter = new Intl.DateTimeFormat("en-US", {month:"short", day:"numeric", timeZone:"UTC"});
-function dates(start, end) {
+const archived = events.every(event => event.status === "past");
+const entries = archived ? events.toReversed() : events;
+const formatter = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+function dates(start: string, end: string) {
   const first = formatter.format(new Date(start));
   if (!end || start === end) return first;
-  return first + "–" + (start.slice(0,7) === end.slice(0,7) ? Number(end.slice(-2)) : formatter.format(new Date(end)));
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+  return first + "–" + (sameMonth ? Number(end.slice(-2)) : formatter.format(new Date(end)));
 }
 ---
-{events.length > 0 && (
+{entries.length > 0 && (
   <section id="timeline-section" aria-labelledby="timeline-heading">
     <header class="section-head">
       <h2 id="timeline-heading">Conference calendar</h2>
       <span class="calendar-year"><Icon name="calendar" size={17} />{year}</span>
     </header>
+    <p class="calendar-summary" hidden={!archived}>
+      <Icon name="check" /> {entries.length} {entries.length === 1 ? "conference" : "conferences"} completed
+    </p>
     <ol id="timeline-events">
-      {events.map(ev => {
-        const href = ev.conference_id ? editionUrl(ev.conference_id) : ev.proceedings_url || "proceedings.html#" + ev.slug;
-        return <li data-start={ev.event_start} data-end={ev.event_end || ev.event_start}>
-          <a href={href} title={ev.conference_id ? "View proceedings" : "Browse venue"}>
-            <time datetime={ev.event_start}>{dates(ev.event_start,ev.event_end)}</time>
+      {entries.map(ev => (
+        <li data-start={ev.event_start} data-end={ev.event_end || ev.event_start}>
+          <a href={ev.official_url} target="_blank" rel="noopener noreferrer"
+             title={ev.short_name + " " + year + " official website"}>
+            <time datetime={ev.event_start}>{dates(ev.event_start, ev.event_end)}</time>
             <div><strong>{ev.short_name}</strong><span>{ev.location}</span></div>
-            <Icon name="right" size={16}/>
+            <Icon name="external" size={15} />
+            <span class="sr-only">Official website (opens in a new tab)</span>
           </a>
-        </li>;
-      })}
+        </li>
+      ))}
     </ol>
-    <button type="button" id="calendar-more" class="expand" aria-expanded="false" aria-controls="timeline-events" hidden>
-      <span>View full calendar</span><Icon name="down"/>
-    </button>
+    {!archived && <button type="button" id="calendar-more" class="expand" aria-expanded="false" aria-controls="timeline-events" hidden>
+      <span>View full calendar</span><Icon name="down" />
+    </button>}
   </section>
 )}
 <script>
-  const events = document.getElementById("timeline-events");
-  if (events) {
-    const more = document.getElementById("calendar-more")!;
+  // A completed calendar is already rendered in full, most recent first.
+  const more = document.getElementById("calendar-more");
+  if (more) {
+    const events = document.getElementById("timeline-events")!;
     const items = [...events.querySelectorAll("li")];
     const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
     const next = items.findIndex(item => item.dataset.end! >= today);
-    if (next !== -1) {
+    if (next === -1) {
+      // The last event may have ended between static builds.
+      events.replaceChildren(...items.reverse());
+      document.querySelector<HTMLElement>(".calendar-summary")!.hidden = false;
+    } else {
       const event = items[next];
       event.dataset.state = event.dataset.start! <= today ? "In progress" : "Next";
-    }
-    // Keep the next event in view, or the last five dates after the season.
-    const start = next === -1 ? items.length - 5 : Math.min(next, items.length - 5);
-    const toggle = (open: boolean) => {
-      for (const [i, el] of items.entries()) el.hidden = !open && (i < start || i >= start + 5);
-      more.setAttribute("aria-expanded", String(open));
-      more.querySelector("span")!.textContent = open ? "Show less" : "View full calendar";
-    };
-    if (items.length > 5) {
-      more.hidden = false;
-      toggle(false);
-      more.addEventListener("click", () => toggle(more.getAttribute("aria-expanded") !== "true"));
+      if (items.length > 5) {
+        const start = Math.min(next, items.length - 5);
+        const toggle = (open: boolean) => {
+          items.forEach((el, i) => el.hidden = !open && (i < start || i >= start + 5));
+          more.setAttribute("aria-expanded", String(open));
+          more.querySelector("span")!.textContent = open ? "Show less" : "View full calendar";
+        };
+        more.hidden = false;
+        toggle(false);
+        more.addEventListener("click", () => toggle(more.getAttribute("aria-expanded") !== "true"));
+      }
     }
   }
 </script>

@@ -118,6 +118,17 @@
 .expand[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .expand:hover { background: var(--accent-soft); }
 .calendar-year { gap: 7px; font-size: .87rem; color: var(--muted); }
+.calendar-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 13px;
+  font-size: .82rem;
+  color: var(--muted);
+}
+.calendar-summary .icon { color: var(--timeline); }
+.calendar-summary:not([hidden]) + #timeline-events { padding-top: 4px; }
+.calendar-summary:not([hidden]) + #timeline-events a { padding-block: 8px; }
 #timeline-events { padding-top: 12px; }
 #timeline-events a {
   display: grid;
@@ -160,7 +171,10 @@
 #timeline-events li:nth-last-child(1 of :not([hidden])) a::before { bottom: 50%; }
 #timeline-events strong, .edition strong { font-size: .93rem; font-weight: 600; }
 #timeline-events div span { display: block; font-size: .82rem; color: var(--muted); }
-#timeline-events a:hover, .edition:hover { color: var(--accent); text-decoration: none; }
+#timeline-events .icon-external { color: var(--muted); }
+#timeline-events a:is(:hover, :focus-visible),
+#timeline-events a:is(:hover, :focus-visible) .icon-external,
+.edition:hover { color: var(--accent); text-decoration: none; }
 #timeline-events li[data-state] div::before { background: var(--accent); border-color: var(--accent); }
 #timeline-events li[data-state] time { color: var(--accent); }
 #timeline-events li[data-state] time::after { content: attr(data-state); display: block; font-size: .75rem; }

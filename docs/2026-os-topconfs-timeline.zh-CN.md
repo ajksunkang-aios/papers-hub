@@ -2,7 +2,7 @@
 
 ## 一、2026 操作系统顶会时间线
 
-> 会议日期与地点来自本仓库配置；投稿截止、workshop 与最终议程请以各会议官网为准。
+> 2026 年收录的 9 场会议均已结束。点击会议名称可查看该届官网和议程。
 
 | 日期 | 会议 | 地点 |
 |---|---|---|
@@ -13,8 +13,8 @@
 | 6 月 27 日 – 7 月 1 日 | [ISCA](https://www.iscaconf.org/isca2026/index.php) | Raleigh, NC |
 | 7 月 13 日 – 7 月 15 日 | [OSDI](https://www.usenix.org/conference/osdi26) | Seattle, WA |
 | 8 月 12 日 – 8 月 14 日 | [USENIX Security](https://www.usenix.org/conference/usenixsecurity26) | Baltimore, MD |
-| 9 月 29 日 – 10 月 2 日 | [SOSP](https://sigops.org/s/conferences/sosp/2026/) | Prague, Czechia |
-| 11 月 15 日 – 11 月 18 日 | [USENIX ATC](https://sigops.org/s/conferences/atc/2026/index.html) | Shatin, Hong Kong |
+| 9 月 29 日 – 10 月 2 日 | [SOSP](https://www.sigops.org/s/conferences/sosp/2026/) | Prague, Czechia |
+| 11 月 15 日 – 11 月 18 日 | [ACM SIGOPS ATC](https://atc.sigops.org/2026/) | Shatin, Hong Kong |
 
 ## 会议速览
 
@@ -26,7 +26,7 @@
 - **OSDI**：操作系统设计、资源管理、虚拟化与云基础设施。
 - **USENIX Security**：内核安全、隔离、TEE、漏洞发现与系统防护。
 - **SOSP**：新的系统抽象、端到端设计与资源管理机制。
-- **USENIX ATC**：可部署的系统工程、高性能 I/O、运维与生产实践。
+- **ACM SIGOPS ATC**：可部署的系统工程、高性能 I/O、运维与生产实践。
 
 ---
 

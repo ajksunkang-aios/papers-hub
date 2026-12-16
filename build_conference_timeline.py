@@ -7,6 +7,7 @@ import argparse
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from core.hub_config import add_hub_argument, load_hub
 
@@ -46,6 +47,10 @@ def main() -> int:
     events_out: list[dict] = []
     for ev in curated["events"]:
         slug = ev["slug"]
+        official_url = ev.get("official_url", "").strip()
+        url = urlsplit(official_url)
+        if url.scheme != "https" or not url.hostname:
+            raise ValueError(f"{year} {slug} needs an HTTPS official_url")
         start = ev["event_start"]
         end = ev.get("event_end") or start
         start_dt = parse_day(start)
@@ -63,6 +68,7 @@ def main() -> int:
             {
                 "slug": slug,
                 "short_name": ev["short_name"],
+                "official_url": official_url,
                 "rail_label": ev.get("rail_label"),
                 "event_start": start,
                 "event_end": end,
@@ -84,7 +90,7 @@ def main() -> int:
         "today": today,
         "range_start": curated.get("range_start", f"{year}-01-01"),
         "range_end": curated.get("range_end", f"{year}-12-31"),
-        "note": "Conference dates are event schedules; dblp badge means proceedings are indexed in this hub.",
+        "note": "Calendar links open the official conference websites. Browse papers under Proceedings.",
         "events": events_out,
     }
 

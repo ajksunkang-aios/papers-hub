@@ -39,7 +39,7 @@ papers-hub/
 
 5. **Edit `arxiv_policy.json`** ? feeds, scoring, broadcast rules.
 
-6. **Edit `conference_timeline.json`** ? optional homepage timeline.
+6. **Edit `conference_timeline.json`** for the homepage calendar. Set each event's `official_url` to the HTTPS homepage for that year's conference. The `slug` matches proceedings metadata independently of this link.
 
 7. **Bootstrap the static site** (once per hub):
 

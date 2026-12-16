@@ -45,6 +45,35 @@ test("the archive links to every edition with a valid snapshot", () => {
   }
 });
 
+test("the calendar links directly to each edition's official site, including indexed venues", () => {
+  const { year, events } = snapshot("conference-timeline");
+  const source = JSON.parse(readFileSync("hubs/os-kernel/conference_timeline.json", "utf8"));
+  const calendar = file("index.html").match(/<section id="timeline-section"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(calendar);
+  assert.equal(year, source.year);
+  assert.equal(events.length, source.events.length);
+  const anchors = [...calendar.matchAll(/<a href="([^"]+)"[^>]*>[\s\S]*?<strong>([^<]+)<\/strong>/g)];
+  assert.equal(anchors.length, events.length);
+  const expected = new Map(source.events.map(e => [e.short_name, e.official_url]));
+  for (const [, href, name] of anchors) {
+    const url = new URL(href);
+    assert.equal(url.protocol, "https:");
+    assert.doesNotMatch(url.hostname, /(^|\.)dblp\.org$/);
+    assert.equal(href, expected.get(name), name);
+    expected.delete(name);
+  }
+  assert.equal(expected.size, 0);
+  if (year === 2026) {
+    assert.equal(anchors.length, 9);
+    assert.ok(anchors.some(([, href, name]) =>
+      name === "ACM SIGOPS ATC" && href === "https://atc.sigops.org/2026/"));
+  }
+  if (events.every(e => e.status === "past")) {
+    assert.doesNotMatch(calendar, /id="calendar-more"/);
+    assert.deepEqual(anchors.map(a => a[2]), events.toReversed().map(e => e.short_name));
+  }
+});
+
 test("area previews and continuations cover every record, including custom topics", () => {
   for (const [mode, name] of [["published", "top-published"], ["arxiv", "top-monthly"]]) {
     for (const cat of snapshot(name).categories) {
