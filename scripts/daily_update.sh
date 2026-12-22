@@ -115,6 +115,10 @@ PYEOF
         fi
       done
     fi
+    if [[ "$HUB" == "os-kernel" ]]; then
+      run "Agent memory index" "$PYTHON" build_agent_memory.py --refresh ||
+        echo "Agent memory refresh failed. Keeping the last complete snapshot."
+    fi
   fi
 
   if [[ "${ABSTRACT_SKIP:-0}" == "1" ]]; then

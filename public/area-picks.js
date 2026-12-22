@@ -193,8 +193,13 @@ async function main() {
   await refresh();
 }
 
-main().catch(error => {
-  title.textContent = error.message;
-  meta.textContent = "Choose an area from the home page or try again.";
-  input.disabled = true;
-});
+// Keep existing bookmarks to the former topic pages working.
+if (/^agent-memory(?:-system|-data|-privacy)?$/.test(area)) {
+  location.replace("agent-memory.html");
+} else {
+  main().catch(error => {
+    title.textContent = error.message;
+    meta.textContent = "Choose an area from the home page or try again.";
+    input.disabled = true;
+  });
+}

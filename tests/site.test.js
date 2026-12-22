@@ -27,6 +27,17 @@ test("home serves papers and links in HTML without requesting data or remote fon
   assert.ok(bytes < 128 * 1024, "Homepage resources exceed 128 KiB gzip (" + bytes + " bytes)");
 });
 
+test("the library introduces the site in both languages and leaves search in navigation", () => {
+  const home = file("index.html");
+  const intro = home.match(/<header class="library"[^>]*>[\s\S]*?<\/header>/)?.[0];
+  const { lede, lede_zh } = snapshot("hub");
+  assert.ok(intro && lede && lede_zh);
+  assert.equal(intro.match(/<p lang="en"[^>]*>([^<]+)<\/p>/)?.[1], lede);
+  assert.equal(intro.match(/<p lang="zh-Hans"[^>]*>([^<]+)<\/p>/)?.[1], lede_zh);
+  assert.doesNotMatch(intro, /<form|<input|Quick searches|search\.html/);
+  assert.match(home, /<nav\b[^>]*>[\s\S]*?href="search\.html">Search<\/a>/);
+});
+
 test("the UI preloads one local variable font and ships its license", () => {
   const html = file("index.html");
   const fonts = [...html.matchAll(/<link [^>]*as="font"[^>]*>/g)];

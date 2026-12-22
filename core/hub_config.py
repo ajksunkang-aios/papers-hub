@@ -142,6 +142,7 @@ class Hub:
             "tagline": self.meta.get("tagline", ""),
             "tagline_timezone": self.meta.get("tagline_timezone", "UTC+8"),
             "lede": self.meta.get("lede", ""),
+            "lede_zh": self.meta.get("lede_zh", ""),
             "venue_order": self.venue_order,
             "proceedings": directory,
             "pick_years": self.pick_years,

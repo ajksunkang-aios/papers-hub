@@ -380,6 +380,7 @@ def write_website(
         if stale.name in (
             "conferences.json",
             "arxiv-recent.json",
+            "agent-memory.json",
             "build-info.json",
             "conference-timeline.json",
             "country-analytics.json",

@@ -5,11 +5,6 @@ import Icon from "./Icon.astro";
 const { page } = Astro.props;
 const current = page === "area-picks" ? "areas" : page === "conference" ? "proceedings" : page;
 const areaLink = (page === "index" ? "" : "index.html") + "#top-picks-section";
-const topics = [
-  ["agent-memory-data", "Data engineering"],
-  ["agent-memory-system", "System engineering"],
-  ["agent-memory-privacy", "Privacy & security"],
-];
 ---
 <header class="masthead">
   <div class="wrap wrap-wide masthead-in">
@@ -31,12 +26,7 @@ const topics = [
       )}
       <a href="tech-map.html" aria-current={current === "tech-map" ? "page" : undefined}>Tech map</a>
       <a href="search.html" aria-current={current === "search" ? "page" : undefined}>Search</a>
-      <details name="navigation">
-        <summary>Agent memory <Icon name="down" size={14}/></summary>
-        <div class="nav-dropdown">
-          {topics.map(([id, label]) => <a href={"area-picks.html?topic=" + id}>{label}</a>)}
-        </div>
-      </details>
+      <a href="agent-memory.html" aria-current={current === "agent-memory" ? "page" : undefined}>Agent memory</a>
       <details name="navigation">
         <summary class:list={{active:page.endsWith("-analytics")}}>Analytics <Icon name="down" size={14}/></summary>
         <div class="nav-dropdown">
@@ -84,7 +74,7 @@ const topics = [
     }
     if (e.key === "/" && !e.altKey && !e.ctrlKey && !e.metaKey && !(e.target as Element).closest("input,textarea,select,[contenteditable]")) {
       e.preventDefault();
-      const search = document.querySelector<HTMLInputElement>("#hub-keyword-search, #search-input, #search, #area-search, #conf-search, #tech-map-filter");
+      const search = document.querySelector<HTMLInputElement>("#search-input, #search, #area-search, #conf-search, #tech-map-filter");
       if (search) search.focus();
       else location.assign("search.html");
     }

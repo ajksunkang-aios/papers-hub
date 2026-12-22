@@ -1,0 +1,576 @@
+[
+  {
+    "id": "2605.15156",
+    "title": "MeMo: Memory as a Model",
+    "submitted": "2026-05-14",
+    "authors": [
+      "Ryan Wei Heng Quek",
+      "Sanghyuk Lee",
+      "Alfred Wei Lun Leong",
+      "Arun Verma",
+      "Alok Prakash",
+      "Nancy F. Chen",
+      "Bryan Kian Hsiang Low",
+      "Daniela Rus",
+      "Armando Solar-Lezama"
+    ],
+    "reason": "MeMo trains a separate model on new knowledge and lets a frozen LLM query it at inference time.",
+    "mechanism": "Memory model"
+  },
+  {
+    "id": "2609.01818",
+    "title": "Zeta-Lite: A Concurrent, Branchable In-Browser SQL Database for Agentic Memory",
+    "submitted": "2026-09-01",
+    "authors": [
+      "Gene Zhang"
+    ],
+    "reason": "Copy-on-write branches let browser agents fork, merge and rebase their durable SQL memory.",
+    "mechanism": "Fork / CoW"
+  },
+  {
+    "id": "2610.28093",
+    "title": "ClawMMU: Protection-Coherent Virtual Memory for Stateful LLM Agents",
+    "submitted": "2026-10-20",
+    "authors": [
+      "Jinhao Hu",
+      "Bardia Mohammadi",
+      "Mofasshara Binte Rafique",
+      "Lars Henning Klein",
+      "Akhil Arora",
+      "Ashvin Goel",
+      "Laurent Bindschaedler"
+    ],
+    "reason": "ClawMMU checks the origin and permissions of stored memories before they enter context or trigger tools.",
+    "mechanism": "MMU"
+  },
+  {
+    "id": "2604.10352",
+    "title": "ClawVM: Harness-Managed Virtual Memory for Stateful Tool-Using LLM Agents",
+    "submitted": "2026-04-11",
+    "authors": [
+      "Mofasshara Rafique",
+      "Laurent Bindschaedler"
+    ],
+    "reason": "ClawVM manages agent state as typed pages and validates writeback when context is compacted or reset.",
+    "mechanism": "Virtual memory"
+  },
+  {
+    "id": "2602.08199",
+    "title": "Fork, Explore, Commit: OS Primitives for Agentic Exploration",
+    "submitted": "2026-02-09",
+    "authors": [
+      "Cong Wang",
+      "Yusheng Zheng"
+    ],
+    "reason": "Branch contexts use copy-on-write to fork filesystem and process state. Only the winning execution commits its changes.",
+    "mechanism": "Fork / commit"
+  },
+  {
+    "id": "2605.21997",
+    "title": "The Log is the Agent: Event-Sourced Reactive Graphs for Auditable, Forkable Agentic Systems",
+    "submitted": "2026-05-21",
+    "authors": [
+      "Yohei Nakajima"
+    ],
+    "reason": "An append-only event log lets agents fork a run at any event and replay its history.",
+    "mechanism": "Fork / replay"
+  },
+  {
+    "id": "2609.10144",
+    "title": "Kernel-Managed Shared Memory for System-Wide Personalization",
+    "submitted": "2026-09-09",
+    "authors": [
+      "Ryan Lum",
+      "Yongfeng Zhang"
+    ],
+    "reason": "The AIOS kernel controls which memories agents share and which enter each prompt.",
+    "mechanism": "Shared memory"
+  },
+  {
+    "id": "2603.09023",
+    "title": "The Missing Memory Hierarchy: Demand Paging for LLM Context Windows",
+    "submitted": "2026-03-09",
+    "authors": [
+      "Tony Mason"
+    ],
+    "reason": "Pichay evicts stale context, detects requests for evicted content and pins pages in the working set.",
+    "mechanism": "Demand paging"
+  },
+  {
+    "id": "2612.11982",
+    "title": "FlashMEM: Bridging Agent Memory and Efficient LLM Inference",
+    "submitted": "2026-12-07",
+    "authors": [
+      "Huanming Shen",
+      "Mengyao Xu",
+      "Jiahao Wang",
+      "Yifan Zhang",
+      "Hongtao Chen",
+      "Chen Lin",
+      "Peilin LI",
+      "Ziwei Yuan",
+      "Yongwei Wu",
+      "Mingxing Zhang"
+    ],
+    "reason": "FlashMEM fetches original evidence on demand and reuses cached key–value states across different prompts.",
+    "mechanism": "Serving"
+  },
+  {
+    "id": "2602.21477",
+    "title": "Pancake: Hierarchical Memory System for Multi-Agent LLM Serving",
+    "submitted": "2026-02-25",
+    "authors": [
+      "Zhengding Hu",
+      "Zaifeng Pan",
+      "Prabhleen Kaur",
+      "Vibha Murthy",
+      "Zhongkai Yu",
+      "Yue Guan",
+      "Zhen Wang",
+      "Steven Swanson",
+      "Yufei Ding"
+    ],
+    "reason": "Pancake caches search indexes in tiers and coordinates CPU and GPU retrieval across agents.",
+    "mechanism": "Tiered storage"
+  },
+  {
+    "id": "2607.27773",
+    "title": "ChronoMem: Version Control and Semantic Rollback for Large Language Model Agent Memory",
+    "submitted": "2026-07-30",
+    "authors": [
+      "Yongye Su",
+      "Wujiang Xu",
+      "Chaoji Zuo",
+      "Elisa Bertino"
+    ],
+    "reason": "ChronoMem snapshots memory at each write so an agent can roll back changes after a correction.",
+    "mechanism": "Version control"
+  },
+  {
+    "id": "2602.22402",
+    "title": "Contextual Memory Virtualisation: DAG-Based State Management and Structurally Lossless Trimming for LLM Agents",
+    "submitted": "2026-02-25",
+    "authors": [
+      "Cosmo Santoni"
+    ],
+    "reason": "Session history forms a graph of snapshots that agents can branch, trim and reuse across parallel sessions.",
+    "mechanism": "Snapshots"
+  },
+  {
+    "id": "2612.21580",
+    "title": "Build on Recall: Query-reusable Just-in-Time Construction for On-Device Agent Memory",
+    "submitted": "2026-12-14",
+    "authors": [
+      "Kuai Yu",
+      "Shengwen Liang"
+    ],
+    "reason": "The agent stores raw interactions on-device and builds reusable memories only when a query first needs them.",
+    "mechanism": "On-device"
+  },
+  {
+    "id": "2609.23466",
+    "title": "RPMem: Learning Long-Term Recurrent Parametric Memory Across Sessions for LLM Agents",
+    "submitted": "2026-09-20",
+    "authors": [
+      "Fanyu Zhao",
+      "Ruike Cao",
+      "Liang Dong",
+      "Fugen Yao",
+      "Jian Xu",
+      "Guanjun Jiang",
+      "Yinsheng Li",
+      "Yifei Zhao",
+      "Han Zhang"
+    ],
+    "reason": "RPMem merges sessions into a portable memory state and converts it into LoRA weights for each backbone.",
+    "mechanism": "Parametric"
+  },
+  {
+    "id": "2611.40368",
+    "title": "Everything Is a Commit: git-harness, a Git-Native Coding Agent Harness",
+    "submitted": "2026-11-30",
+    "authors": [
+      "Hejian Sang"
+    ],
+    "reason": "Git objects preserve conversation turns and workspace snapshots so a coding agent can rewind both together.",
+    "mechanism": "Snapshots"
+  },
+  {
+    "id": "2606.06090",
+    "title": "Beyond Semantic Organization: Memory as Execution State Management for Long-Horizon Agents",
+    "submitted": "2026-06-04",
+    "authors": [
+      "Yaoqi Chen",
+      "Haibin Lai",
+      "Yuru Feng",
+      "Chuyu Han",
+      "Qianxi Zhang",
+      "Baotong Lu",
+      "Menghao Li",
+      "Xinjiang Wang",
+      "Zewen Jin",
+      "Hao Wu",
+      "Cheng Li",
+      "Qi Chen"
+    ],
+    "reason": "MAGE keeps execution history in a tree so an agent can roll back and branch from a subgoal.",
+    "mechanism": "Rollback"
+  },
+  {
+    "id": "2601.15311",
+    "title": "Aeon: High-Performance Neuro-Symbolic Memory Management for Long-Horizon LLM Agents",
+    "submitted": "2026-01-14",
+    "authors": [
+      "Mustafa Arslan"
+    ],
+    "reason": "Aeon uses a write-ahead log and memory-mapped storage to recover and reclaim long-term agent memories.",
+    "mechanism": "Write-ahead log"
+  },
+  {
+    "id": "2607.26637",
+    "title": "Filesystem-Based Memory for LLM Agents: Organization, Evolution, and Sustainability",
+    "submitted": "2026-07-29",
+    "authors": [
+      "Sizhe Zhou",
+      "Sheldon Yu",
+      "Hui Wei",
+      "Junda Wu",
+      "Siru Ouyang",
+      "Yizhu Jiao",
+      "Shijia Pan",
+      "Julian McAuley",
+      "Yu Zhang",
+      "Tong Yu",
+      "Jiawei Han"
+    ],
+    "reason": "Agents maintain long-term knowledge and reusable skills in a shared filesystem and retrieve them with file tools.",
+    "mechanism": "File systems"
+  },
+  {
+    "id": "2606.06448",
+    "title": "Agent Memory: Characterization and System Implications of Stateful Long-Horizon Workloads",
+    "submitted": "2026-06-04",
+    "authors": [
+      "Yasmine Omri",
+      "Ziyu Gan",
+      "Zachary Broveak",
+      "Robin Geens",
+      "Zexue He",
+      "Alex Pentland",
+      "Marian Verhelst",
+      "Tsachy Weissman",
+      "Thierry Tambe"
+    ],
+    "reason": "Profiles the cost of writing and retrieving memories across ten systems for long-running agents.",
+    "mechanism": "Profiling"
+  },
+  {
+    "id": "2507.03724",
+    "title": "MemOS: A Memory OS for AI System",
+    "submitted": "2025-07-04",
+    "authors": [
+      "Zhiyu Li",
+      "Chenyang Xi",
+      "Chunyu Li",
+      "Ding Chen",
+      "Boyu Chen",
+      "Shichao Song",
+      "Simin Niu",
+      "Hanyu Wang",
+      "Jiawei Yang",
+      "Chen Tang",
+      "Qingchen Yu",
+      "Jihao Zhao",
+      "Yezhaohui Wang",
+      "Peng Liu",
+      "Zehao Lin",
+      "Pengyuan Wang",
+      "Jiahao Huo",
+      "Tianyi Chen",
+      "Kai Chen",
+      "Kehang Li",
+      "Zhen Tao",
+      "Huayi Lai",
+      "Hao Wu",
+      "Bo Tang",
+      "Zhengren Wang",
+      "Zhaoxin Fan",
+      "Ningyu Zhang",
+      "Linfeng Zhang",
+      "Junchi Yan",
+      "Mingchuan Yang",
+      "Tong Xu",
+      "Wei Xu",
+      "Huajun Chen",
+      "Haofen Wang",
+      "Hongkang Yang",
+      "Wentao Zhang",
+      "Zhi-Qin John Xu",
+      "Siheng Chen",
+      "Feiyu Xiong"
+    ],
+    "reason": "MemOS uses MemCubes to schedule and track text, activation and parameter memories.",
+    "mechanism": "Memory OS"
+  },
+  {
+    "id": "2506.06326",
+    "title": "Memory OS of AI Agent",
+    "submitted": "2025-05-30",
+    "authors": [
+      "Jiazheng Kang",
+      "Mingming Ji",
+      "Zhe Zhao",
+      "Ting Bai"
+    ],
+    "reason": "MemoryOS moves dialogue between three memory tiers using FIFO updates and segmented pages.",
+    "mechanism": "Memory tiers"
+  },
+  {
+    "id": "2310.08560",
+    "title": "MemGPT: Towards LLMs as Operating Systems",
+    "submitted": "2023-10-12",
+    "authors": [
+      "Charles Packer",
+      "Sarah Wooders",
+      "Kevin Lin",
+      "Vivian Fang",
+      "Shishir G. Patil",
+      "Ion Stoica",
+      "Joseph E. Gonzalez"
+    ],
+    "reason": "MemGPT moves information between context and external storage to sustain conversations across sessions.",
+    "mechanism": "Virtual context"
+  },
+  {
+    "id": "2611.05636",
+    "title": "Route to Remember: Adaptive Memory Selection for LLM Agents",
+    "submitted": "2026-11-03",
+    "authors": [
+      "Zeyu Fang",
+      "Jun Yin",
+      "Yongsheng Mei",
+      "Xu Han",
+      "Chaitali Joshi",
+      "Zhongkai Sun",
+      "Jie Hao",
+      "Bin Guo",
+      "Chengyuan Ma",
+      "Benjamin Z. Yao",
+      "Chenlei Guo"
+    ],
+    "reason": "A router checks a weight-based answer and falls back to text memory when it needs more evidence.",
+    "mechanism": "Routing"
+  },
+  {
+    "id": "2606.04536",
+    "title": "Scaling Self-Evolving Agents via Parametric Memory",
+    "submitted": "2026-06-03",
+    "authors": [
+      "Tao Ren",
+      "Weiyao Luo",
+      "Hui Yang",
+      "Rongzhi Zhu",
+      "Xiang Huang",
+      "Yuchuan Wu",
+      "Bingxue Chou",
+      "Jieping Ye",
+      "Jiafeng Liang",
+      "Yongbin Li",
+      "Yijie Peng"
+    ],
+    "reason": "TMEM turns an agent’s ongoing experience into online LoRA updates that shape later actions in the same episode.",
+    "mechanism": "Parametric"
+  },
+  {
+    "id": "2609.34422",
+    "title": "Coding Agent Memory Post-training: Unlocking the Memory Potential of Pre-trained File Operations for Long-Horizon Tasks via Reinforcement Learning",
+    "submitted": "2026-09-28",
+    "authors": [
+      "Lirui Luo",
+      "Kelong Mao",
+      "Heming Xia",
+      "Rongqing Li",
+      "Xinwei Yang",
+      "Luyu Chen",
+      "Kieran Wong",
+      "Yudong Guo",
+      "Xinrui Wang",
+      "Jiayin Zhu",
+      "Simiu Gu",
+      "Sulong Xu",
+      "Cong Fang"
+    ],
+    "reason": "Agents learn to use shell commands to create, search and revise files in a persistent task workspace.",
+    "mechanism": "File systems"
+  },
+  {
+    "id": "2609.32521",
+    "title": "MemAgent: Learning to Manage Heterogeneous Memory Providers for LLM Agents",
+    "submitted": "2026-09-26",
+    "authors": [
+      "Yongxian Wei",
+      "Yilin Zhao",
+      "Runxi Cheng",
+      "Xinrui Chen",
+      "Chun Yuan",
+      "Yaoru Wang",
+      "Jiahong Yan",
+      "Dian Li"
+    ],
+    "reason": "MemAgent learns which memory stores to read from and which should retain each new experience.",
+    "mechanism": "Storage"
+  },
+  {
+    "id": "2508.19828",
+    "title": "Memory-R1: Enhancing Large Language Model Agents to Manage and Utilize Memories via Reinforcement Learning",
+    "submitted": "2025-08-27",
+    "authors": [
+      "Sikuan Yan",
+      "Xiufeng Yang",
+      "Zuchao Huang",
+      "Ercong Nie",
+      "Zifeng Ding",
+      "Zonggen Li",
+      "Xiaowen Ma",
+      "Jinhe Bi",
+      "Kristian Kersting",
+      "Jeff Z. Pan",
+      "Hinrich Schütze",
+      "Volker Tresp",
+      "Yunpu Ma"
+    ],
+    "reason": "One agent learns when to add, revise or delete records while a second chooses what to read for each answer.",
+    "mechanism": "Memory policy"
+  },
+  {
+    "id": "2509.25911",
+    "title": "Mem-α: Learning Memory Construction via Reinforcement Learning",
+    "submitted": "2025-09-30",
+    "authors": [
+      "Yu Wang",
+      "Ryuichi Takanobu",
+      "Zhiqi Liang",
+      "Yuzhen Mao",
+      "Yuanzhe Hu",
+      "Julian McAuley",
+      "Xiaojian Wu"
+    ],
+    "reason": "Mem-α rewards memory writes and updates according to how well the agent answers questions later.",
+    "mechanism": "Memory policy"
+  },
+  {
+    "id": "2504.19413",
+    "title": "Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory",
+    "submitted": "2025-04-28",
+    "authors": [
+      "Prateek Chhikara",
+      "Dev Khant",
+      "Saket Aryan",
+      "Taranjeet Singh",
+      "Deshraj Yadav"
+    ],
+    "reason": "Mem0 extracts and consolidates facts from conversations. Its graph variant also tracks relationships between them.",
+    "mechanism": "Persistence"
+  },
+  {
+    "id": "2502.12110",
+    "title": "A-MEM: Agentic Memory for LLM Agents",
+    "submitted": "2025-02-17",
+    "authors": [
+      "Wujiang Xu",
+      "Zujie Liang",
+      "Kai Mei",
+      "Hang Gao",
+      "Juntao Tan",
+      "Yongfeng Zhang"
+    ],
+    "reason": "A-MEM links notes as they arrive and revises existing connections when new evidence changes the context.",
+    "mechanism": "Indexing"
+  },
+  {
+    "id": "2407.01178",
+    "title": "Memory³: Language Modeling with Explicit Memory",
+    "submitted": "2024-07-01",
+    "authors": [
+      "Hongkang Yang",
+      "Zehao Lin",
+      "Wenjin Wang",
+      "Hao Wu",
+      "Zhiyu Li",
+      "Bo Tang",
+      "Wenqiang Wei",
+      "Jinbo Wang",
+      "Zeyun Tang",
+      "Shichao Song",
+      "Chenyang Xi",
+      "Yu Yu",
+      "Kai Chen",
+      "Feiyu Xiong",
+      "Linpeng Tang",
+      "Weinan E"
+    ],
+    "reason": "Memory³ stores a portion of an LLM’s knowledge outside its parameters as explicit memories for retrieval during inference.",
+    "mechanism": "Explicit memory"
+  },
+  {
+    "id": "2305.16291",
+    "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+    "submitted": "2023-05-25",
+    "authors": [
+      "Guanzhi Wang",
+      "Yuqi Xie",
+      "Yunfan Jiang",
+      "Ajay Mandlekar",
+      "Chaowei Xiao",
+      "Yuke Zhu",
+      "Linxi Fan",
+      "Anima Anandkumar"
+    ],
+    "reason": "Voyager retains reusable behaviors as executable code and retrieves them from a growing skill library.",
+    "mechanism": "Skill library"
+  },
+  {
+    "id": "2305.10250",
+    "title": "MemoryBank: Enhancing Large Language Models with Long-Term Memory",
+    "submitted": "2023-05-17",
+    "authors": [
+      "Wanjun Zhong",
+      "Lianghong Guo",
+      "Qiqi Gao",
+      "He Ye",
+      "Yanlin Wang"
+    ],
+    "reason": "MemoryBank updates and retrieves conversation memories to support long-term interactions.",
+    "mechanism": "Long-term memory"
+  },
+  {
+    "id": "2304.03442",
+    "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+    "submitted": "2023-04-07",
+    "authors": [
+      "Joon Sung Park",
+      "Joseph C. O'Brien",
+      "Carrie J. Cai",
+      "Meredith Ringel Morris",
+      "Percy Liang",
+      "Michael S. Bernstein"
+    ],
+    "reason": "Agents keep a record of their experiences and retrieve relevant memories and reflections when planning.",
+    "mechanism": "Memory stream"
+  },
+  {
+    "id": "2303.11366",
+    "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+    "submitted": "2023-03-20",
+    "authors": [
+      "Noah Shinn",
+      "Federico Cassano",
+      "Edward Berman",
+      "Ashwin Gopinath",
+      "Karthik Narasimhan",
+      "Shunyu Yao"
+    ],
+    "reason": "Reflexion stores verbal feedback in an episodic buffer so agents can draw on earlier attempts.",
+    "mechanism": "Episodic memory"
+  }
+]

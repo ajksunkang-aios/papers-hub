@@ -9,27 +9,16 @@ import { venues } from "../lib/proceedings.js";
 import EditionLinks from "../components/EditionLinks.astro";
 import ProceedingsYear from "../components/ProceedingsYear.astro";
 import "../styles/hub-home.css";
-
-const queries = ["LLM serving", "eBPF", "KV cache", "CXL", "Microkernel"];
 ---
 <Site page="index">
   <main>
     <header class="library">
       <div class="wrap wrap-wide">
         <div class="processor"><img src="processor.svg" width="660" height="268" alt="" fetchpriority="low" /></div>
-        <div class="library-search">
+        <div class="library-intro">
           <h1>{hub.id === "os-kernel" ? "Systems research library" : hub.title}</h1>
-          <form action="search.html" method="get" role="search">
-            <Icon name="search" size={23} />
-            <input id="hub-keyword-search" name="q" type="search" aria-label="Search paper titles and abstracts"
-              placeholder="Search titles and abstracts…" autocomplete="off" enterkeyhint="search" minlength="2" required />
-            <kbd>/</kbd>
-            <button type="submit">Search</button>
-          </form>
-          <div class="queries">
-            <span>Quick searches</span>
-            {queries.map(q => <a href={"search.html?q=" + encodeURIComponent(q)}>{q}</a>)}
-          </div>
+          {hub.lede && <p lang="en">{hub.lede}</p>}
+          {hub.lede_zh && <p lang="zh-Hans">{hub.lede_zh}</p>}
         </div>
       </div>
     </header>
