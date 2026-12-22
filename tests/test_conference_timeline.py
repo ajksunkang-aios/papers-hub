@@ -35,6 +35,15 @@ class CalendarTests(unittest.TestCase):
             self.assertEqual([e["slug"] for e in events], ["aaai", "fast", "pending"])
             self.assertEqual([e["status"] for e in events], expected)
 
+    def test_announced_opening_date_is_not_a_one_day_meeting(self):
+        self.source["events"].append(event("opening", "2027-02-20", None))
+        for day, expected in [(19, "upcoming"), (20, "in_progress"), (21, "end_tba")]:
+            with self.subTest(day=day):
+                rows = build_year(self.source, [], self.today.replace(day=day))["events"]
+                self.assertEqual([e["slug"] for e in rows], ["aaai", "opening", "fast", "pending"])
+                self.assertIsNone(rows[1]["event_end"])
+                self.assertEqual(rows[1]["status"], expected)
+
     def test_only_same_year_proceedings_are_linked(self):
         conferences = [
             {"id": "fast-2026", "year": 2026, "paper_count": 44},

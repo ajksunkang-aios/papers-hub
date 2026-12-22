@@ -3,7 +3,7 @@
   "archive_years": [2026],
   "areas": {
     "OS & Core Systems": ["osdi", "sosp", "eurosys", "atc", "fast"],
-    "Architecture & ML Systems": ["asplos", "isca", "mlsys"],
+    "Architecture & ML Systems": ["hpca", "asplos", "isca", "mlsys", "micro"],
     "Networking & Security": ["nsdi", "uss"],
     "General AI": ["neurips", "aaai"]
   },
@@ -23,6 +23,14 @@
       "event_end": "2027-02-25",
       "location": "Renton, WA",
       "official_url": "https://www.usenix.org/conference/fast27"
+    },
+    {
+      "slug": "hpca",
+      "short_name": "HPCA",
+      "event_start": "2027-03-20",
+      "event_end": "2027-03-24",
+      "location": "Salt Lake City, UT",
+      "official_url": "https://www.hpca-conf.org/2027/"
     },
     {
       "slug": "asplos",
@@ -89,6 +97,14 @@
       "event_end": "2027-08-13",
       "location": "Denver, CO",
       "official_url": "https://www.usenix.org/conference/usenixsecurity27"
+    },
+    {
+      "slug": "micro",
+      "short_name": "MICRO",
+      "event_start": "2027-10-16",
+      "event_end": null,
+      "location": "Washington, DC",
+      "official_url": "https://www.microarch.org/"
     },
     {
       "slug": "sosp",

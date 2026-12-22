@@ -153,10 +153,10 @@ test("2027 covers all four areas without borrowing earlier proceedings or invent
   const calendar = [timeline, ...timeline.archives].find(c => c.year === 2027);
   assert.ok(calendar);
   const { events, areas } = calendar;
-  assert.equal(events.length, 12);
+  assert.equal(events.length, 14);
   assert.deepEqual(areas.map(area => events.filter(e => e.area === area).map(e => e.slug).sort()), [
     ["atc", "eurosys", "fast", "osdi", "sosp"],
-    ["asplos", "isca", "mlsys"],
+    ["asplos", "hpca", "isca", "micro", "mlsys"],
     ["nsdi", "uss"],
     ["aaai", "neurips"],
   ]);
@@ -170,7 +170,14 @@ test("2027 covers all four areas without borrowing earlier proceedings or invent
       assert.ok(file("index.html").includes("Date TBA"));
     }
   }
-  assert.ok(events.filter(e => e.event_start).length >= 11);
+  assert.ok(events.filter(e => e.event_start).length >= 13);
+  const hpca = events.find(e => e.slug === "hpca");
+  const micro = events.find(e => e.slug === "micro");
+  assert.deepEqual([hpca.event_start, hpca.event_end, hpca.location], ["2027-03-20", "2027-03-24", "Salt Lake City, UT"]);
+  assert.deepEqual([micro.event_start, micro.location], ["2027-10-16", "Washington, DC"]);
+  if (micro.event_end === null) {
+    assert.ok(file("index.html").includes('<time datetime="2027-10-16">Starts Oct 16</time>'));
+  }
   assert.ok(events.some(e => e.short_name === "ACM SIGOPS ATC" && e.official_url === "https://atc.sigops.org/2027/"));
 });
 

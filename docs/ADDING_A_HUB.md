@@ -41,7 +41,8 @@ papers-hub/
 
 6. **Edit `conference_timeline.json`** for the homepage calendar.
    - Match `year` to `timeline_year` in `hub.json`. The builder joins proceedings by year and venue slug.
-   - Use the official HTTPS conference page for `official_url`. If the edition site is pending, use the organizer's schedule. Set both `event_start` and `event_end` to `null` until dates are announced.
+   - Use the official HTTPS conference page for `official_url`. If the edition site is pending, use the organizer's schedule or the conference series homepage. Set both `event_start` and `event_end` to `null` until dates are announced.
+   - When only the opening date is confirmed, set `event_start` and explicitly set `event_end` to `null`. Omitting `event_end` denotes a one-day event.
    - To enable filtering, map each area name to a list of venue slugs in `areas`. Assign each event once.
    - To retain a prior schedule, save it as `conference_timeline_YYYY.json` in the same hub directory. List its year in `archive_years` on the active calendar, newest first.
    - Regenerate the snapshots with `python3 scripts/sync_hub_meta.py --hub my-area` and `python3 build_conference_timeline.py --hub my-area` before building the site.

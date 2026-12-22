@@ -8,9 +8,10 @@ import { readSnapshot } from "../lib/site.js";
 const current = readSnapshot("conference-timeline", { events: [] });
 const calendars = [current, ...(current.archives || [])].filter(calendar => calendar.events.length);
 const formatter = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-function dates(start: string, end: string) {
+function dates(start: string, end: string | null) {
   const first = formatter.format(new Date(start));
-  if (!end || start === end) return first;
+  if (!end) return "Starts " + first;
+  if (start === end) return first;
   const sameMonth = start.slice(0, 7) === end.slice(0, 7);
   return first + "–" + (sameMonth ? Number(end.slice(-2)) : formatter.format(new Date(end)));
 }
@@ -116,10 +117,10 @@ function dates(start: string, end: string) {
       });
       summary.textContent = visible.length + (visible.length === 1 ? " conference" : " conferences");
       if (panel.dataset.archived === "true") return;
-      const next = visible.find(item => item.dataset.end && item.dataset.end >= today);
+      const next = visible.find(item => (item.dataset.end ?? item.dataset.start ?? "") >= today);
       for (const item of items) {
         const { start, end } = item.dataset;
-        const active = !item.hidden && start && end && start <= today && today <= end;
+        const active = !item.hidden && start && start <= today && today <= (end ?? start);
         const state = active ? "In progress" : item === next ? "Next" : "";
         item.toggleAttribute("data-current", !!state);
         item.querySelector("small")!.textContent = state;

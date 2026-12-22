@@ -43,13 +43,17 @@ def build_year(curated: dict, conferences: list[dict], today: date) -> dict:
         if start is None and end is None:
             status = "tba"
         else:
-            if not start or not end:
+            if not start:
                 raise ValueError(f"Incomplete dates for {year} {slug}")
-            first, last = date.fromisoformat(start), date.fromisoformat(end)
-            if first.year != year or first > last:
+            first = date.fromisoformat(start)
+            last = date.fromisoformat(end) if end is not None else None
+            if first.year != year or (last is not None and first > last):
                 raise ValueError(f"Invalid dates for {year} {slug}: {start} – {end}")
             if today < first:
                 status = "upcoming"
+            elif last is None:
+                # The organizer has announced only the opening date.
+                status = "in_progress" if today == first else "end_tba"
             elif today > last:
                 status = "past"
             else:
