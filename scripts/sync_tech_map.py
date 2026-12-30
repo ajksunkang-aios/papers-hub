@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy hubs/<id>/tech-map.json to website/data/tech-map.json."""
+"""Copy the selected hub's tech-map.json to its site data directory."""
 
 from __future__ import annotations
 

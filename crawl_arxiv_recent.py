@@ -6,7 +6,7 @@ Sources (aligned with arxiv.org/list/.../recent):
   - cs.OS  (Operating Systems)
   - cs.CL  (Computation and Language), filtered for systems/LLM relevance
 
-Output: website/data/arxiv-recent.json
+Output: <hub site>/data/arxiv-recent.json
 """
 
 from __future__ import annotations
@@ -45,128 +45,6 @@ REQUEST_MIN_INTERVAL = 3.5
 INTER_FEED_SLEEP_SEC = 5.0
 _last_request_at = 0.0
 
-# cs.OS feed: broad systems keyword scoring.
-SYS_LLM_KEYWORDS: list[tuple[str, int]] = [
-    ("linux kernel", 12),
-    ("os kernel", 12),
-    ("kernel module", 8),
-    ("operating system", 4),
-    ("file system", 4),
-    ("system software", 4),
-    ("runtime system", 3),
-    ("storage system", 3),
-    ("memory management", 3),
-    ("inference serving", 3),
-    ("model serving", 3),
-    ("kv cache", 3),
-    ("training system", 3),
-    ("large language model", 2),
-    ("llm", 1),
-    ("distributed system", 2),
-    ("scheduler", 2),
-    ("virtualization", 2),
-    ("ebpf", 3),
-    ("rdma", 2),
-    ("nvme", 2),
-    ("kernel", 1),
-    ("vllm", 2),
-    ("deepspeed", 2),
-]
-
-STRONG_KEYWORDS = {
-    "linux kernel",
-    "os kernel",
-    "operating system",
-    "file system",
-    "system software",
-    "kernel module",
-    "storage system",
-    "runtime system",
-}
-
-# cs.CL: OS / system-software first; generic LLM terms are weak.
-CL_SYS_KEYWORDS: list[tuple[str, int]] = [
-    ("linux kernel", 20),
-    ("os kernel", 20),
-    ("kernel module", 12),
-    ("operating system", 8),
-    ("file system", 8),
-    ("filesystem", 8),
-    ("system software", 8),
-    ("syscall", 7),
-    ("device driver", 7),
-    ("ebpf", 7),
-    ("memory management", 6),
-    ("virtual memory", 6),
-    ("page cache", 6),
-    ("runtime system", 6),
-    ("storage system", 6),
-    ("virtualization", 5),
-    ("hypervisor", 5),
-    ("container runtime", 5),
-    ("distributed system", 4),
-    ("rdma", 4),
-    ("nvme", 4),
-    ("scheduler", 4),
-    ("inference serving", 4),
-    ("model serving", 4),
-    ("kv cache", 3),
-    ("training system", 3),
-    ("kernel", 1),
-    ("large language model", 1),
-    ("llm", 1),
-]
-
-CL_STRONG_KEYWORDS = {
-    "linux kernel",
-    "os kernel",
-    "kernel module",
-    "operating system",
-    "file system",
-    "system software",
-}
-
-# Required for cs.CL admission (strict system-software; not datacenter/ML hints alone).
-OS_GATE_KEYWORDS = [
-    "operating system",
-    "linux kernel",
-    "os kernel",
-    "kernel module",
-    "file system",
-    "filesystem",
-    "memory management",
-    "virtual memory",
-    "page cache",
-    "system software",
-    "runtime system",
-    "storage system",
-    "device driver",
-    "syscall",
-    "ebpf",
-    "virtualization",
-    "hypervisor",
-    "container runtime",
-]
-
-LLM_SYSTEMS_KEYWORDS = [
-    "inference serving",
-    "model serving",
-    "llm serving",
-    "llm inference",
-    "kv cache",
-    "speculative decoding",
-    "training system",
-    "vllm",
-    "deepspeed",
-    "megatron",
-    "disaggregated",
-]
-
-# Primary categories that are almost never OS; require cs.OS cross-list or OS terms.
-NOISE_PRIMARY_CATEGORIES = frozenset(
-    {"cs.AI", "cs.CV", "cs.HC", "cs.GR", "cs.CY", "cs.IR", "cs.CL"}
-)
-
 _ACTIVE_HUB: Hub | None = None
 
 
@@ -176,8 +54,9 @@ def set_active_hub(hub: Hub) -> None:
 
 
 def active_hub() -> Hub:
+    global _ACTIVE_HUB
     if _ACTIVE_HUB is None:
-        return load_hub("os-kernel")
+        _ACTIVE_HUB = load_hub("os-kernel")
     return _ACTIVE_HUB
 
 

@@ -11,7 +11,7 @@ Resolution order (incremental — skips work already on disk):
   6. Placeholder affiliation + country XX when all sources miss
 
 Use ``--full-enrich`` or ``./scripts/enrich_affiliations_online.sh`` for local
-online runs that persist results to ``website/data/`` and ``data/*-cache-*.json``.
+online runs that persist results to the hub's data directory and ``data/*-cache-*.json``.
 
 By default only conference proceedings (pick years) are enriched. arXiv recent
 papers are opt-in via --with-arxiv (not used for country analytics).
@@ -542,7 +542,7 @@ def main() -> int:
     parser.add_argument(
         "--with-arxiv",
         action="store_true",
-        help="also enrich website/data/arxiv-recent.json (off by default; country analytics uses dblp only)",
+        help="also enrich arxiv-recent.json (off by default; country analytics uses dblp only)",
     )
     parser.add_argument("--skip-conferences", action="store_true", help="only enrich arxiv-recent.json")
     parser.add_argument(

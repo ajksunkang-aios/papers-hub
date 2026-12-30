@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build website/data/author-analytics.json from dblp conference JSON.
+# Build author-analytics.json from the selected hub's dblp conference data.
 #
 # Usage:
 #   ./scripts/update_author_analytics.sh

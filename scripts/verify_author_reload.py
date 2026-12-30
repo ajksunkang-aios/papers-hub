@@ -151,7 +151,7 @@ def seed_from_dblp_cache(papers: list) -> int:
 
 
 if __name__ == "__main__":
-    path = ROOT / "website" / "data" / f"{CONF}.json"
+    path = load_hub("os-kernel").site_json_path(f"{CONF}.json")
     data = json.loads(path.read_text(encoding="utf-8"))
     papers = data["papers"]
     print(f"=== reload smoke: {CONF} first {LIMIT} papers ===", flush=True)

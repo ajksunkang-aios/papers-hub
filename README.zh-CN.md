@@ -46,7 +46,7 @@ python3 -m pip install -r requirements.txt
 | 目标 | 文档 |
 |------|------|
 | **GitHub Pages**（定时构建 + 托管） | **[docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md)** — `.github/workflows/deploy-pages.yml` |
-| **Linux 服务器**（cron + 自建 HTTP 服务） | **[docs/DEPLOY.md](docs/DEPLOY.md)**、**[docs/LINUX_SERVER.md](docs/LINUX_SERVER.md)** |
+| **Linux 服务器**（cron + 自建 HTTP 服务） | **[docs/DEPLOY.md](docs/DEPLOY.md)** |
 
 ## 每日自动更新（上午 9:00，UTC+8）
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from core.hub_config import Hub, pairs_from_json
+from core.hub_config import Hub
 from core.keywords import score_keywords
 
 
@@ -15,16 +15,10 @@ class AreaPickScoring:
     min_score: int = 4
 
     @classmethod
-    def from_hub(cls, hub: Hub) -> AreaPickScoring:
-        rows = []
-        for cat in hub.categories.get("categories", []):
-            rows.append(
-                {
-                    "id": cat["id"],
-                    "label": cat["label"],
-                    "keywords": pairs_from_json(cat["keywords"]),
-                }
-            )
+    def from_hub(cls, hub: Hub, *, include_custom: bool = False) -> AreaPickScoring:
+        rows = hub.category_rows
+        if not include_custom:
+            rows = [row for row in rows if not row["is_custom"]]
         min_score = int(hub.categories.get("min_category_score", 4))
         return cls(categories=rows, min_score=min_score)
 

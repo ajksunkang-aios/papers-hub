@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write website/data/hub.json from hubs/<id>/hub.json for the static frontend."""
+"""Write the selected hub's data/hub.json for the static frontend."""
 
 from __future__ import annotations
 

@@ -125,8 +125,6 @@ def main() -> int:
     hub.web_data.mkdir(parents=True, exist_ok=True)
     out_json = hub.web_data / "conference-timeline.json"
     out_json.write_text(data + "\n", encoding="utf-8")
-    out_js = hub.site_dir / "conference-timeline-data.js"
-    out_js.write_text(f"export const conferenceTimeline = {data};\n", encoding="utf-8")
 
     for calendar in [payload, *payload["archives"]]:
         print(f"Timeline {calendar['year']} ({hub.id}): {len(calendar['events'])} venues")

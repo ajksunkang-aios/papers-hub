@@ -89,14 +89,6 @@ class Hub:
         return dict(self.arxiv_policy.get("broadcast", {}))
 
     @property
-    def broadcast_keywords(self) -> list[tuple[str, int]]:
-        return pairs_from_json(self.broadcast_policy.get("keywords", []))
-
-    @property
-    def broadcast_strong(self) -> set[str]:
-        return set_from_json(self.broadcast_policy.get("strong", []))
-
-    @property
     def category_rows(self) -> list[dict[str, Any]]:
         rows = []
         for c in self.categories.get("categories", []):
@@ -123,11 +115,8 @@ class Hub:
     def site_json_path(self, name: str) -> Path:
         return self.web_data / name
 
-    def site_js_path(self, name: str) -> Path:
-        return self.site_dir / name
-
     def frontend_meta(self) -> dict[str, Any]:
-        """Subset copied to website/data/hub.json for the static UI."""
+        """Subset copied to the hub's data/hub.json for the static UI."""
         venues = {v["short_name"]: v for v in self.venues_raw["venues"]}
         # Proceedings is a curated directory. Historical paper data can include
         # venues outside it, and dblp can have editions ahead of the local dump.
@@ -201,11 +190,3 @@ def add_hub_argument(parser: argparse.ArgumentParser, *, default: str = "os-kern
 
 def resolve_hub_from_args(args: argparse.Namespace, *, root: Path | None = None) -> Hub:
     return load_hub(getattr(args, "hub", "os-kernel"), root=root)
-
-
-def sync_legacy_root_configs(hub: Hub) -> None:
-    """Keep root-level venues.json in sync for older tooling."""
-    legacy = hub.root / "venues.json"
-    src = hub.hub_dir / "venues.json"
-    if src.read_bytes() != legacy.read_bytes():
-        legacy.write_bytes(src.read_bytes())

@@ -39,7 +39,7 @@ if [[ "$SITE_DIR" == "public" ]]; then
 fi
 SITE_DIR="$ROOT/$SITE_DIR"
 if [[ ! -d "$SITE_DIR" ]]; then
-  echo "Site directory not found: ${SITE_DIR} (run publish.sh or bootstrap first)" >&2
+  echo "Site directory not found: ${SITE_DIR} (run publish.sh first)" >&2
   exit 1
 fi
 

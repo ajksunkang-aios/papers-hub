@@ -28,12 +28,12 @@ flowchart TD
     M --> R[按关键词检索论文集与摘要]
 ```
 
-仓库内的直接入口：
+可从以下入口查阅论文。
 
-- [交互式技术地图](../website/tech-map.html)：按 OS 技术主题展开，点击节点会进入关键词检索或领域精选。
+- [交互式技术地图](https://ajksunkang-aios.github.io/papers-hub/tech-map.html)：按 OS 技术主题展开，点击节点会进入关键词检索或领域精选。
 - [MLSys 论文集](https://dblp.org/db/conf/mlsys/index.html) 以年份排列机器学习系统会议论文。
-- [站内搜索](../website/search.html)：跨 proceedings 和近期 arXiv 搜索标题与摘要。
-- [领域精选](../website/area-picks.html)：查看仓库分类器筛选出的近年论文。
+- [站内搜索](https://ajksunkang-aios.github.io/papers-hub/search.html)：跨 proceedings 和近期 arXiv 搜索标题与摘要。
+- [领域精选](https://ajksunkang-aios.github.io/papers-hub/index.html#top-picks-section)：查看仓库分类器筛选出的近年论文。
 
 ## 1. 会议地图：每个 venue 主要回答什么问题？
 

@@ -26,9 +26,6 @@ import requests
 
 DBLP_XML_GZ = "https://dblp.org/xml/dblp.xml.gz"
 USER_AGENT = "papers-hub/1.0 (dblp-xml; research)"
-ROOT = Path(__file__).resolve().parent
-DEFAULT_XML = ROOT / "data" / "dblp.xml.gz"
-WEB_DATA = ROOT / "website" / "data"
 
 from core.author_profiles import (
     attach_author_fields,
@@ -56,7 +53,7 @@ class VenueConfig:
 
 
 def load_venues(hub: Hub | None = None) -> dict[str, VenueConfig]:
-    raw = hub.venues_raw if hub else json.loads((ROOT / "venues.json").read_text(encoding="utf-8"))
+    raw = (hub or load_hub("os-kernel")).venues_raw
     out: dict[str, VenueConfig] = {}
     for v in raw["venues"]:
         out[v["slug"]] = VenueConfig(
@@ -309,7 +306,7 @@ def write_website(
     grouped: dict[tuple[str, int], list[dict]],
     venues: dict[str, VenueConfig],
     *,
-    web_data: Path = WEB_DATA,
+    web_data: Path,
 ) -> int:
     web_data.mkdir(parents=True, exist_ok=True)
     manifest_entries = []
@@ -389,7 +386,6 @@ def write_website(
             "tech-map.json",
             "top-monthly.json",
             "top-published.json",
-            "top-areas.json",
             "today-broadcast.json",
             "hub.json",
         ):
@@ -407,7 +403,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Parse dblp XML for top OS venues.")
     add_hub_argument(parser)
     parser.add_argument("--download", action="store_true", help="download dblp.xml.gz")
-    parser.add_argument("--build-website", action="store_true", help="parse XML and write website/data")
+    parser.add_argument("--build-website", action="store_true", help="parse XML and write conference data")
     parser.add_argument("--all", action="store_true", help="download + build")
     parser.add_argument("--xml", type=Path, default=None, help="path to dblp.xml.gz")
     parser.add_argument(
@@ -418,7 +414,7 @@ def main() -> int:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="always re-parse dblp XML and rewrite website/data",
+        help="always re-parse dblp XML and rewrite conference data",
     )
     args = parser.parse_args()
     hub = load_hub(args.hub)

@@ -3,7 +3,7 @@
 Select arXiv papers from the last seven calendar days in UTC+8.
 
 Uses the same area keyword scoring as top picks (title + abstract via categories.json).
-Reads arxiv-recent.json and writes today-broadcast.json and today-broadcast-data.js.
+Reads arxiv-recent.json and writes today-broadcast.json.
 """
 
 from __future__ import annotations
@@ -204,12 +204,7 @@ def main() -> int:
     hub = load_hub(args.hub)
     payload = build_broadcast(hub, datetime.now(TZ_UTC8), hub.web_data / "arxiv-recent.json")
     out_json = hub.web_data / "today-broadcast.json"
-    out_js = hub.site_dir / "today-broadcast-data.js"
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    out_js.write_text(
-        "export const todayBroadcast = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";\n",
-        encoding="utf-8",
-    )
 
     print(f"Recent broadcast {payload['date_label']}: {payload['count']} shown / {payload['total_count']} in window")
     for p in payload["picks"]:

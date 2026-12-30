@@ -20,7 +20,7 @@ Daily deploy uses analytics JSON from the repo (last monthly refresh). Manual an
 
 ```bash
 AUTHOR_ENRICH_ONLINE_DBLP=1 AUTHOR_USE_OPENALEX=1 ./scripts/update_analytics.sh
-git add website/data/country-analytics.json website/data/author-analytics.json website/data/*.json
+git add -- public/data/*.json
 git commit -m "Update analytics data"
 git push
 # Then Run workflow → Deploy Pages (or wait for daily cron)

@@ -46,7 +46,7 @@ python3 -m pip install -r requirements.txt
 | Target | Guide |
 |--------|--------|
 | **GitHub Pages** (scheduled build + hosting) | **[docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md)** — `.github/workflows/deploy-pages.yml` |
-| **Linux server** (cron + your HTTP server) | **[docs/DEPLOY.md](docs/DEPLOY.md)**, **[docs/LINUX_SERVER.md](docs/LINUX_SERVER.md)** |
+| **Linux server** (cron + your HTTP server) | **[docs/DEPLOY.md](docs/DEPLOY.md)** |
 
 ## Daily automatic update (9:00 AM)
 

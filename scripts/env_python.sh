@@ -2,7 +2,7 @@
 # Source after ROOT is set:  source "$ROOT/scripts/env_python.sh"; papers_hub_setup_env
 
 papers_hub_setup_env() {
-  # Do not prepend system paths — that shadows venv / setup-python on CI.
+  # Do not prepend system paths because that shadows venv / setup-python on CI.
   export PATH="${PATH:-}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
   if [[ -n "${PYTHON:-}" ]]; then

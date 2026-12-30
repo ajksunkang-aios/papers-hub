@@ -20,7 +20,7 @@ JATS_TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
 
 USER_AGENT = "papers-hub/1.0 (research; abstract-enrichment)"
-# (connect_sec, read_sec) ù short connect avoids hangs on blocked routes / proxies
+# (connect_sec, read_sec) - short connect avoids hangs on blocked routes / proxies
 REQUEST_TIMEOUT = (4, 10)
 MIN_ABSTRACT_LEN = 40
 REQUEST_DELAY_SEC = 0.12

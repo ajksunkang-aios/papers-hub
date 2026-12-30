@@ -115,8 +115,11 @@ jobs:
           test -f dist/data/tech-map.json
           test -f dist/data/conferences.json
           test -f dist/data/top-monthly.json
+          test -f dist/data/top-published.json
           test -f dist/data/today-broadcast.json
-          test -f dist/today-broadcast-data.js
+          test -f dist/data/conference-timeline.json
+          test -f dist/data/agent-memory.json
+          test -f dist/agent-memory.html
           test -f dist/area-picks.html
           python3 - <<'PY'
           import json

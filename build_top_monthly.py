@@ -13,184 +13,11 @@ import json
 import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from pathlib import Path
 
 from core.hub_config import Hub, add_hub_argument, load_hub
 from core.picks_scoring import AreaPickScoring
-from crawl_arxiv_recent import passes_top_arxiv_gate
+from crawl_arxiv_recent import active_hub, passes_top_arxiv_gate, set_active_hub
 
-ROOT = Path(__file__).resolve().parent
-WEB_DATA = ROOT / "website" / "data"
-
-# Default hub config (overridden by --hub via configure_hub()).
-CATEGORIES: list[dict] = [
-    {
-        "id": "llm-serving",
-        "label": "LLM serving",
-        "keywords": [
-            ("inference serving", 12),
-            ("model serving", 12),
-            ("llm serving", 12),
-            ("speculative decoding", 10),
-            ("kv cache", 10),
-            ("disaggregated", 8),
-            ("vllm", 8),
-            ("deepspeed", 6),
-            ("megatron", 5),
-            ("llm inference", 8),
-            ("serving system", 6),
-            ("throughput", 3),
-            ("latency", 3),
-        ],
-    },
-    {
-        "id": "on-device-ai",
-        "label": "On-device AI",
-        "keywords": [
-            ("on-device", 14),
-            ("on device", 12),
-            ("edge deployment", 10),
-            ("mobile llm", 12),
-            ("embedded llm", 12),
-            ("edge ai", 10),
-            ("on-device llm", 14),
-            ("resource-constrained", 8),
-            ("tinyml", 8),
-            ("npu", 6),
-            ("neural processing unit", 8),
-            ("federated learning", 4),
-        ],
-    },
-    {
-        "id": "kernel-agentic",
-        "label": "Kernel Agentic Engineering",
-        "keywords": [
-            ("kernel agent", 14),
-            ("os agent", 12),
-            ("agentic", 8),
-            ("computer-use agent", 12),
-            ("agent system", 6),
-            ("llm agent", 8),
-            ("operating system agent", 12),
-            ("system agent", 6),
-            ("autonomous agent", 6),
-            ("tool use", 4),
-            ("code agent", 6),
-        ],
-    },
-    {
-        "id": "system-security",
-        "label": "System Security",
-        "keywords": [
-            ("secure container", 12),
-            ("compartmentalization", 12),
-            ("sandbox", 10),
-            ("isolation", 8),
-            ("trusted execution", 10),
-            ("tee", 8),
-            ("confidential computing", 10),
-            ("side-channel", 8),
-            ("vulnerability", 6),
-            ("exploit", 6),
-            ("memory safety", 8),
-            ("control-flow integrity", 10),
-            ("security", 4),
-            ("malware", 6),
-            ("intrusion", 5),
-        ],
-    },
-    {
-        "id": "os-kernel-arch",
-        "label": "OS Kernel Architecture",
-        "keywords": [
-            ("linux kernel", 16),
-            ("os kernel", 16),
-            ("split-kernel", 16),
-            ("split kernel", 16),
-            ("kernel module", 12),
-            ("microkernel", 12),
-            ("monolithic kernel", 12),
-            ("kernel architecture", 14),
-            ("operating system", 8),
-            ("syscall", 8),
-            ("device driver", 8),
-            ("hypervisor", 6),
-        ],
-    },
-    {
-        "id": "memory-resource",
-        "label": "Memory and Resource Management",
-        "keywords": [
-            ("memory management", 14),
-            ("virtual memory", 12),
-            ("page cache", 12),
-            ("memory allocator", 12),
-            ("resource management", 12),
-            ("cgroup", 10),
-            ("memory tiering", 10),
-            ("numa", 8),
-            ("huge pages", 8),
-            ("garbage collection", 6),
-            ("malloc", 6),
-            ("scheduling", 5),
-            ("cpu scheduling", 8),
-        ],
-    },
-    {
-        "id": "fs-storage",
-        "label": "File System and Storage",
-        "keywords": [
-            ("file system", 16),
-            ("filesystem", 16),
-            ("distributed file", 14),
-            ("storage system", 12),
-            ("nvme", 10),
-            ("ssd", 8),
-            ("object storage", 10),
-            ("block storage", 10),
-            ("journaling", 8),
-            ("nfs", 8),
-            ("cifs", 6),
-            ("data path", 5),
-        ],
-    },
-    {
-        "id": "ebpf",
-        "label": "eBPF and Programmable Kernel",
-        "keywords": [
-            ("ebpf", 16),
-            ("bpf", 10),
-            ("xdp", 12),
-            ("programmable", 8),
-            ("kernel extension", 10),
-            ("verified program", 8),
-            ("tracing", 6),
-            ("kprobe", 10),
-            ("uprobe", 10),
-            ("cilium", 8),
-        ],
-    },
-    {
-        "id": "fault-tolerance",
-        "label": "Fault Tolerance",
-        "keywords": [
-            ("fault tolerance", 14),
-            ("fault-tolerant", 14),
-            ("high availability", 10),
-            ("replication", 8),
-            ("consensus", 8),
-            ("crash recovery", 10),
-            ("atomic execution protection", 14),
-            ("atomic execution", 12),
-            ("distributed shared memory", 10),
-            ("checkpoint", 8),
-            ("failover", 10),
-            ("byzantine", 6),
-        ],
-    },
-]
-
-MIN_CATEGORY_SCORE = 4
 PER_CATEGORY_LIMIT = 5
 DEFAULT_YEARS = [2020, 2021, 2022, 2023, 2024, 2025, 2026]
 DEFAULT_ARXIV_YEARS = [2025, 2026]
@@ -198,8 +25,6 @@ CONFERENCE_SCORE_BOOST = 12
 MIN_CONFERENCE_PREVIEW = 2
 RECENCY_BOOST_PER_YEAR = 2
 RECENCY_BASE_YEAR = 2023
-_ACTIVE_WEB_DATA = WEB_DATA
-_ACTIVE_HUB = None
 
 # Fallback scoring context when no abstract was enriched for a proceedings paper.
 VENUE_SCORE_HINTS: dict[str, str] = {
@@ -217,11 +42,8 @@ VENUE_SCORE_HINTS: dict[str, str] = {
 
 
 def configure_hub(hub: Hub) -> None:
-    global CATEGORIES, MIN_CATEGORY_SCORE, PER_CATEGORY_LIMIT, DEFAULT_YEARS, DEFAULT_ARXIV_YEARS
+    global PER_CATEGORY_LIMIT, DEFAULT_YEARS, DEFAULT_ARXIV_YEARS
     global CONFERENCE_SCORE_BOOST, MIN_CONFERENCE_PREVIEW, RECENCY_BOOST_PER_YEAR, RECENCY_BASE_YEAR
-    global _ACTIVE_WEB_DATA, _ACTIVE_HUB
-    CATEGORIES = hub.category_rows
-    MIN_CATEGORY_SCORE = int(hub.categories.get("min_category_score", MIN_CATEGORY_SCORE))
     PER_CATEGORY_LIMIT = int(hub.categories.get("per_category_limit", PER_CATEGORY_LIMIT))
     DEFAULT_YEARS = [int(y) for y in hub.categories.get("default_years", DEFAULT_YEARS)]
     arxiv_years = hub.arxiv_pick_years or hub.categories.get("arxiv_pick_years")
@@ -231,8 +53,7 @@ def configure_hub(hub: Hub) -> None:
     MIN_CONFERENCE_PREVIEW = int(ranking.get("min_conference_preview", MIN_CONFERENCE_PREVIEW))
     RECENCY_BOOST_PER_YEAR = int(ranking.get("recency_boost_per_year", RECENCY_BOOST_PER_YEAR))
     RECENCY_BASE_YEAR = int(ranking.get("recency_base_year", RECENCY_BASE_YEAR))
-    _ACTIVE_WEB_DATA = hub.web_data
-    _ACTIVE_HUB = hub
+    set_active_hub(hub)
 
 
 @dataclass
@@ -292,14 +113,6 @@ def parse_year(iso_ts: str) -> int | None:
         return None
 
 
-def _area_scoring() -> AreaPickScoring:
-    return AreaPickScoring(categories=CATEGORIES, min_score=MIN_CATEGORY_SCORE)
-
-
-def best_category(text: str) -> tuple[str, str, int, list[str]] | None:
-    return _area_scoring().best_match(text)
-
-
 def parse_years_list(raw: str | None) -> list[int]:
     if not raw:
         return list(DEFAULT_YEARS)
@@ -334,7 +147,8 @@ def _paper_to_candidate(p: dict, *, skip_gate: bool = False) -> PaperCandidate |
 
 def load_arxiv_candidates(years: list[int]) -> list[PaperCandidate]:
     year_set = set(years)
-    path = _ACTIVE_WEB_DATA / "arxiv-recent.json"
+    hub = active_hub()
+    path = hub.site_json_path("arxiv-recent.json")
     if not path.is_file():
         return []
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -350,15 +164,13 @@ def load_arxiv_candidates(years: list[int]) -> list[PaperCandidate]:
     # These are crawled by crawl_arxiv_history.py and stored per topic under
     # data/arxiv-history/<topic>.json. Only custom topics get history merged,
     # so the homepage area pool is unaffected.
-    history_dir = _ACTIVE_HUB.root / "data" / "arxiv-history"
+    history_dir = hub.root / "data" / "arxiv-history"
     if history_dir.is_dir():
         # Build a lookup of custom topic min_year configs so we can filter
         # history papers by the topic's min_year floor.
-        topic_min_year: dict[str, int | None] = {}
-        if _ACTIVE_HUB:
-            for row in _ACTIVE_HUB.category_rows:
-                if row.get("is_custom"):
-                    topic_min_year[row["id"]] = row.get("min_year")
+        topic_min_year = {
+            row["id"]: row.get("min_year") for row in hub.category_rows if row.get("is_custom")
+        }
         for hist_file in sorted(history_dir.glob("*.json")):
             topic_id = hist_file.stem
             # Skip history files for topics no longer in config (e.g. renamed).
@@ -461,7 +273,8 @@ def conference_paper_url(paper: dict, meta: dict) -> str | None:
 
 def load_conference_candidates(years: list[int]) -> list[PaperCandidate]:
     year_set = set(years)
-    manifest_path = _ACTIVE_WEB_DATA / "conferences.json"
+    hub = active_hub()
+    manifest_path = hub.site_json_path("conferences.json")
     if not manifest_path.is_file():
         return []
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -469,7 +282,7 @@ def load_conference_candidates(years: list[int]) -> list[PaperCandidate]:
     for conf in manifest.get("conferences", []):
         if conf.get("year") not in year_set:
             continue
-        data_path = _ACTIVE_WEB_DATA / f"{conf['id']}.json"
+        data_path = hub.site_json_path(f"{conf['id']}.json")
         if not data_path.is_file():
             continue
         data = json.loads(data_path.read_text(encoding="utf-8"))
@@ -542,8 +355,9 @@ def build_category_picks(
     highlight_conference_scores: bool = False,
 ) -> list[dict]:
     """Assign each paper to its best-scoring category; rank all matches per category."""
+    scoring = AreaPickScoring.from_hub(active_hub(), include_custom=True)
     by_cat: dict[str, list[tuple[PaperCandidate, int, list[str]]]] = {
-        c["id"]: [] for c in CATEGORIES
+        c["id"]: [] for c in scoring.categories
     }
 
     seen_global: set[str] = set()
@@ -551,7 +365,7 @@ def build_category_picks(
         key = normalize_title(paper.title)
         if not key or key in seen_global:
             continue
-        match = best_category(paper.text)
+        match = scoring.best_match(paper.text)
         if not match:
             continue
         cat_id, _label, score, tags = match
@@ -565,7 +379,7 @@ def build_category_picks(
 
     result: list[dict] = []
     highlight = highlight_conference_scores or mixed_sources
-    for cat in CATEGORIES:
+    for cat in scoring.categories:
         cat_id = cat["id"]
         pool = sorted(by_cat[cat_id], key=sort_key, reverse=True)
         all_picks = pool_to_picks(cat_id, pool, highlight_conference_scores=highlight)
@@ -658,7 +472,7 @@ def main() -> int:
     conf = load_conference_candidates(published_years)
 
     if not arxiv:
-        arxiv_path = _ACTIVE_WEB_DATA / "arxiv-recent.json"
+        arxiv_path = hub.web_data / "arxiv-recent.json"
         print(
             f"WARNING: no arXiv candidates for years {arxiv_years}. "
             f"Run crawl_arxiv_recent.py first (expected {arxiv_path}). "
@@ -701,19 +515,14 @@ def main() -> int:
         ),
     )
 
-    arxiv_path = _ACTIVE_WEB_DATA / "top-monthly.json"
-    published_path = _ACTIVE_WEB_DATA / "top-published.json"
+    arxiv_path = hub.web_data / "top-monthly.json"
+    published_path = hub.web_data / "top-published.json"
     arxiv_path.write_text(
         json.dumps(arxiv_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     published_path.write_text(
         json.dumps(published_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    # Legacy filename for older hub.js caches
-    (_ACTIVE_WEB_DATA / "top-areas.json").write_text(
-        json.dumps(published_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-
     print(f"Categorized picks — arXiv {arxiv_period}, published {published_period}")
     print(f"  pools: arXiv={len(arxiv)}, conference={len(conf)}")
     print("  [arxiv] Recent arXiv picks:")
