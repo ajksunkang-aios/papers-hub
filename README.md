@@ -4,6 +4,8 @@
 
 [中文文档](README.zh-CN.md)
 
+**Agent memory** at `agent-memory.html#weekly` highlights first submissions to arXiv over the past seven days (UTC+8). The daily selection focuses on memory management, branching, recovery and isolation. Returning readers can select **New** to see additions. Only recent paper IDs and the snapshot date are stored locally in the browser.
+
 ## Preview the default site
 
 The OS kernel and systems hub (`hubs/os-kernel`) includes a data snapshot in `public/data/`. To preview it without fetching any papers, use Node.js 22.12+ and pnpm.
@@ -36,6 +38,8 @@ python3 -m pip install -r requirements.txt
 ```
 
 `publish.sh` refreshes `public/data/`, runs Astro, then serves `dist/`. Use `NO_SERVE=1 ./publish.sh` to build without starting the server. Hubs configured with a separate `paths.site_dir` continue to serve their own static directory.
+
+To refresh only Agent memory, run `python3 build_agent_memory.py --refresh` followed by `pnpm run build`. Automated picks show matching terms from titles or abstracts. Add an editorial note in `hubs/os-kernel/agent-memory-picks.json` to explain a selection. Quarter and year counts use the UTC date of first submission.
 
 **Year windows (default):** published picks `2023-2026`, arXiv picks from 2025 through the current year. Override with `PICK_YEARS` and `ARXIV_PICK_YEARS`.
 

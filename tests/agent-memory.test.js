@@ -24,8 +24,33 @@ test("quarter counts include empty periods and count each paper once, including 
   assert.deepEqual(years.map(y => [y.year, y.count, y.span]), [[2023, 2, 4], [2024, 2, 2]]);
 });
 
+test("weekly picks span seven local dates, preserve editorial notes and never reannounce revisions", () => {
+  const paper = (id, submitted, date) => ({
+    id, title: "Agent memory", submitted,
+    systems: { date, mechanism: "Page reclaim", score: 5, evidence: ["MGLRU"] },
+  });
+  const curated = { id: "2612.10001", submitted: "2026-12-28", title: "Curated", reason: "Why it matters" };
+  const papers = [
+    paper("2612.10000", "2026-12-27", "2026-12-28"),
+    paper("2612.10001v2", "2026-12-28", "2026-12-29"),
+    paper("2612.10001v1", "2026-12-28", "2026-12-29"),
+    paper("2701.10002", "2027-01-04", "2027-01-04"),
+    paper("2701.10003", "2027-01-04", "2027-01-05"),
+    { id: "2701.10004", title: "Shared memory", submitted: "2027-01-03" },
+  ];
+  const { weekly, rows } = memoryIndex({ as_of: "2027-01-04", papers }, [curated]);
+  assert.equal(weekly.start, "2026-12-29");
+  assert.equal(weekly.end, "2027-01-04");
+  assert.deepEqual(weekly.items.map(p => p.id), ["2701.10002", curated.id]);
+  assert.match(weekly.items[0].reason, /MGLRU/);
+  assert.equal(weekly.items[1].reason, curated.reason);
+  assert.equal(rows.length, 5);
+  assert.ok(rows.every(row => !("systems" in row)));
+  assert.deepEqual(memoryIndex({ as_of: "2027-01-12", papers }, [curated]).weekly.items, []);
+});
+
 test("the single page includes the same papers in the trend, search index and initial recommendations", () => {
-  const { rows, years, quarters } = memoryIndex();
+  const { rows, years, quarters, weekly } = memoryIndex();
   const home = readFileSync("dist/index.html", "utf8");
   const page = readFileSync("dist/agent-memory.html", "utf8");
   assert.match(home, /href="agent-memory.html">Agent memory<\/a>/);
@@ -39,7 +64,15 @@ test("the single page includes the same papers in the trend, search index and in
   for (const { year, count } of years) {
     assert.equal(data.filter(p => p.submitted.startsWith(String(year))).length, count);
   }
-  const first = [...page.matchAll(/class="memory-title" href="https:\/\/arxiv.org\/abs\/([\d.]+)"/g)];
+  const weeklyList = page.match(/<ol [^>]*id="weekly-list"[^>]*>.*?<\/ol>/s)[0];
+  const ids = [...weeklyList.matchAll(/data-id="([\d.]+)"/g)].map(m => m[1]);
+  assert.deepEqual(ids, weekly.items.map(p => p.id));
+  for (const id of ids) {
+    assert.ok(weeklyList.includes('href="https://arxiv.org/pdf/' + id + '"'));
+    assert.ok(data.some(p => p.id === id));
+  }
+  const archive = page.match(/<ol id="memory-list".*?<\/ol>/s)[0];
+  const first = [...archive.matchAll(/class="memory-title" href="https:\/\/arxiv.org\/abs\/([\d.]+)"/g)];
   assert.deepEqual(first.slice(0, 3).map(m => m[1]), ["2605.15156", "2609.01818", "2610.28093"]);
   assert.ok(first.length <= 40);
   for (const row of data) {

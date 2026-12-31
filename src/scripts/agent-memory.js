@@ -72,6 +72,9 @@ for (const button of periods) {
   button.addEventListener("click", () => {
     selected = selected === button.dataset.period ? "" : button.dataset.period;
     refresh();
+    if (list.getBoundingClientRect().top > window.innerHeight - 90) {
+      list.closest(".memory-papers").scrollIntoView({ block: "start" });
+    }
   });
 }
 period.addEventListener("click", () => {

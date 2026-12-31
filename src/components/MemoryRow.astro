@@ -1,0 +1,31 @@
+---
+import Icon from "./Icon.astro";
+interface Props {
+  row: {
+    id: string; submitted: string; title: string; authors: string[];
+    mechanism?: string; reason?: string; date?: string; score?: number;
+  };
+}
+const { row } = Astro.props;
+const weekly = !!row.date;
+const day = row.date || row.submitted;
+const date = weekly
+  ? new Date(day).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
+  : day;
+const url = "https://arxiv.org/abs/" + row.id;
+---
+<li data-id={weekly ? row.id : undefined} data-score={row.score} data-mechanism={weekly ? row.mechanism : undefined}>
+  <time datetime={day}>{date}{weekly && <span class="memory-new" hidden>New</span>}</time>
+  <a class="memory-title" href={url} title={row.title} target="_blank" rel="noopener noreferrer">{row.title}</a>
+  <span class="memory-tag" hidden={!row.mechanism} title={row.reason}>{row.mechanism}</span>
+  <a class="memory-pdf" href={"https://arxiv.org/pdf/" + row.id} target="_blank" rel="noopener noreferrer" aria-label={"PDF for " + row.title}>
+    <Icon name="pdf" size={15}/>PDF
+  </a>
+  {weekly && <p class="weekly-reason">{row.reason}</p>}
+  <details>
+    <summary aria-label={"Details for " + row.title} title="Show paper details"><Icon name="down" size={18}/></summary>
+    {!weekly && <p class="memory-reason" hidden={!row.reason}>{row.reason}</p>}
+    <p class="memory-authors">{row.authors.join(", ")}</p>
+    <a class="memory-source" href={url} target="_blank" rel="noopener noreferrer">arXiv:{row.id}</a>
+  </details>
+</li>

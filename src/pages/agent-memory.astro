@@ -1,10 +1,12 @@
 ---
 import Site from "../layouts/Site.astro";
 import Icon from "../components/Icon.astro";
+import MemoryRow from "../components/MemoryRow.astro";
+import MemoryWeekly from "../components/MemoryWeekly.astro";
 import { memoryIndex } from "../lib/agent-memory.js";
 import "../styles/agent-memory.css";
 
-const { asOf, rows, quarters, years } = memoryIndex();
+const { asOf, rows, quarters, years, weekly } = memoryIndex();
 const format = (n: number) => n.toLocaleString("en-US");
 const updated = new Date(asOf).toLocaleDateString("en-US", {
   month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
@@ -18,7 +20,7 @@ const points = quarters.map((q, i) => x(i) + "," + (100 - height(q.count))).join
 const last = quarters.length - 1;
 ---
 <Site page="agent-memory" title="Agent memory"
-      description="Track quarterly arXiv submissions on agent memory and explore memory systems, OS primitives, storage and privacy.">
+      description="Browse weekly agent memory papers on OS primitives, storage and resource management. Track quarterly arXiv submissions since 2023.">
   <main class="wrap wrap-wide memory">
     <header class="memory-head">
       <h1>Agent memory</h1>
@@ -34,11 +36,13 @@ const last = quarters.length - 1;
           <h3 id="scope-title">About this index</h3>
           <p>The chart counts papers in this collection. We search arXiv titles for agent, agents or agentic alongside memory or memories, then add matches from the hub’s topic feeds and selected systems papers.</p>
           <p>Each arXiv ID counts once, in the quarter of its first submission (UTC). The latest quarter runs through {updated}.</p>
+          <p>Weekly picks use first submissions in the last seven days (UTC+8). We check titles and abstracts for explicit mechanisms such as page reclaim, checkpointing and access control. OS relevance puts memory management first.</p>
+          <p>New marks papers added since your previous visit on this browser. Only the recent paper IDs and snapshot date are saved locally.</p>
           <p>Recommended order starts with {rows.filter(r => r.reason).length} editorial picks. Expand a row for the selection note and authors.</p>
           <button type="button" popovertarget="memory-scope" popovertargetaction="hide">Close</button>
         </section>
         <p class="trend-total"><strong>{format(rows.length)}</strong> papers</p>
-        <p>Counted once by first submission. Select a quarter or year to filter.</p>
+        <p>Counted once by first submission. Select a quarter or year to filter all papers.</p>
         <span class="trend-key">Papers per quarter</span>
       </div>
       <div class="trend-graph" style={"--quarters:" + quarters.length}>
@@ -78,9 +82,11 @@ const last = quarters.length - 1;
       </div>
     </section>
 
+    <MemoryWeekly weekly={weekly}/>
+
     <section class="memory-papers" aria-labelledby="papers-title">
       <div class="memory-tools">
-        <h2 id="papers-title">Papers <span id="memory-count" aria-live="polite">{format(rows.length)}</span></h2>
+        <h2 id="papers-title">All papers <span id="memory-count" aria-live="polite">{format(rows.length)}</span></h2>
         <button id="memory-period" type="button" hidden></button>
         <div class="memory-controls">
           <label class="memory-search">
@@ -99,23 +105,8 @@ const last = quarters.length - 1;
           </label>
         </div>
       </div>
-      <ol id="memory-list" data-limit={pageSize}>
-        {rows.slice(0, pageSize).map(row => (
-          <li>
-            <time datetime={row.submitted}>{row.submitted}</time>
-            <a class="memory-title" href={"https://arxiv.org/abs/" + row.id} title={row.title} target="_blank" rel="noopener noreferrer">{row.title}</a>
-            <span class="memory-tag" hidden={!row.mechanism} title={row.reason}>{row.mechanism}</span>
-            <a class="memory-pdf" href={"https://arxiv.org/pdf/" + row.id} target="_blank" rel="noopener noreferrer" aria-label={"PDF for " + row.title}>
-              <Icon name="pdf" size={15}/>PDF
-            </a>
-            <details>
-              <summary aria-label={"Details for " + row.title} title="Show paper details"><Icon name="down" size={18}/></summary>
-              <p class="memory-reason" hidden={!row.reason}>{row.reason}</p>
-              <p class="memory-authors">{row.authors.join(", ")}</p>
-              <a class="memory-source" href={"https://arxiv.org/abs/" + row.id} target="_blank" rel="noopener noreferrer">arXiv:{row.id}</a>
-            </details>
-          </li>
-        ))}
+      <ol id="memory-list" class="memory-list" data-limit={pageSize}>
+        {rows.slice(0, pageSize).map(row => <MemoryRow row={row}/>)}
       </ol>
       <p id="memory-empty" hidden>No matching papers. <button type="button">Clear filters</button></p>
       <button class="top-more-btn" id="memory-more" type="button" hidden={rows.length <= pageSize}>Show more papers</button>

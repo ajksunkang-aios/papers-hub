@@ -87,6 +87,12 @@ jobs:
             papers-hub-analytics-${{ runner.os }}-
             papers-hub-build-${{ runner.os }}-
 
+      - name: Restore the daily Agent memory index
+        uses: actions/cache/restore@v4
+        with:
+          path: public/data/agent-memory.json
+          key: agent-memory-${{ hashFiles('public/data/agent-memory.json') }}-
+
       - name: Refresh browsing data (dblp + arXiv + picks; no analytics enrich)
         env:
           CI: "true"

@@ -4,6 +4,8 @@
 
 [English README](README.md)
 
+**Agent Memory 周推荐**位于 `agent-memory.html#weekly`。每天按北京时间滚动展示近 7 天的 arXiv 首次投稿，优先筛选涉及内存管理、状态分支、故障恢复与隔离机制的论文。再次访问时可点击 **New** 只看新增，浏览器仅在本地保存近期论文 ID 和快照日期。
+
 ## 本地预览
 
 默认站点是 OS 内核与系统方向的 `hubs/os-kernel`。使用 Node.js 22.12+ 和 pnpm 即可预览仓库自带的 `public/data/` 数据快照，无需抓取论文。
@@ -36,6 +38,8 @@ python3 -m pip install -r requirements.txt
 ```
 
 `publish.sh` 会先更新 `public/data/`，再用 Astro 构建页面并启动 `dist/` 的静态服务。使用 `NO_SERVE=1 ./publish.sh` 可仅构建。配置了独立 `paths.site_dir` 的其他 hub 继续使用各自的静态目录。
+
+只刷新 Agent Memory 时，运行 `python3 build_agent_memory.py --refresh`，再运行 `pnpm run build`。自动推荐会列出标题或摘要中匹配的机制词，可在 `hubs/os-kernel/agent-memory-picks.json` 中为入选论文补充推荐理由。年度和季度统计沿用首次投稿的 UTC 日期。
 
 **年份窗口（默认）：** 已发表论文精选 `2023-2026`，arXiv 精选从 2025 年至当前年份。可通过 `PICK_YEARS` 和 `ARXIV_PICK_YEARS` 覆盖。
 

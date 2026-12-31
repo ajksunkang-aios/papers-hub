@@ -1,0 +1,96 @@
+---
+import Icon from "./Icon.astro";
+import MemoryRow from "./MemoryRow.astro";
+import type { memoryIndex } from "../lib/agent-memory.js";
+interface Props { weekly: ReturnType<typeof memoryIndex>["weekly"] }
+const { start, end, items } = Astro.props.weekly;
+const mechanisms = [...new Set(items.map(row => row.mechanism))].sort();
+const range = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+---
+<section class="memory-weekly" id="weekly" aria-labelledby="weekly-title">
+  <header class="memory-tools">
+    <div>
+      <h2 id="weekly-title"><Icon name="papers" size={21}/>Weekly systems picks</h2>
+      <p class="weekly-period">
+        {range.formatRange(new Date(start), new Date(end))} · UTC+8
+        <span id="weekly-count" aria-live="polite">{items.length} {items.length === 1 ? "paper" : "papers"}</span>
+        <button type="button" id="weekly-new" aria-controls="weekly-list" hidden></button>
+      </p>
+    </div>
+    {items.length > 0 && <div class="memory-controls">
+      <label class="memory-sort">
+        <Icon name="filter" size={17}/>
+        <select id="weekly-mechanism" aria-label="Filter weekly picks by mechanism">
+          <option value="">All mechanisms</option>
+          {mechanisms.map(mechanism => <option>{mechanism}</option>)}
+        </select>
+        <Icon name="down" size={14}/>
+      </label>
+      <label class="memory-sort">
+        <Icon name="sort" size={17}/>
+        <select id="weekly-order" aria-label="Sort weekly picks">
+          <option value="date">Newest</option>
+          <option value="rank">OS relevance</option>
+        </select>
+        <Icon name="down" size={14}/>
+      </label>
+    </div>}
+  </header>
+  <ol class="memory-list" id="weekly-list" data-end={end}>
+    {items.map(row => <MemoryRow row={row}/>)}
+  </ol>
+  {items.length === 0 && <p class="empty">No new arXiv submissions matched the systems criteria this week.</p>}
+</section>
+
+<script>
+  const list = document.querySelector<HTMLOListElement>("#weekly-list")!;
+  const rows = [...list.querySelectorAll("li")];
+  const filter = document.querySelector<HTMLSelectElement>("#weekly-mechanism");
+  const order = document.querySelector<HTMLSelectElement>("#weekly-order");
+  const count = document.getElementById("weekly-count")!;
+  const newOnly = document.getElementById("weekly-new")!;
+  // Compare index snapshots, not submission dates. arXiv can announce a paper
+  // several days after its first submission. Keep the flags across reloads.
+  try {
+    const key = "agent-memory:weekly";
+    const previous = JSON.parse(localStorage.getItem(key) || "null");
+    const ids = rows.map(row => row.dataset.id!);
+    const baseline = previous?.end === list.dataset.end ? previous.baseline : previous?.ids || ids;
+    const seen = new Set(baseline);
+    let added = 0;
+    for (const row of rows) {
+      if (seen.has(row.dataset.id)) continue;
+      row.querySelector<HTMLElement>(".memory-new")!.hidden = false;
+      added++;
+    }
+    if (added && filter) {
+      filter.add(new Option("New (" + added + ")", "new"), 1);
+      newOnly.hidden = false;
+      newOnly.textContent = added + " new";
+      newOnly.addEventListener("click", () => {
+        filter.value = filter.value === "new" ? "" : "new";
+        update();
+      });
+    }
+    localStorage.setItem(key, JSON.stringify({ end: list.dataset.end, ids, baseline }));
+  } catch { /* Filtering and sorting also work without browser storage. */ }
+
+  function update() {
+    const value = filter?.value;
+    const sorted = order?.value === "rank"
+      ? rows.toSorted((a, b) => Number(b.dataset.score) - Number(a.dataset.score))
+      : rows;
+    let total = 0;
+    for (const row of sorted) {
+      row.hidden = value === "new" ? row.querySelector<HTMLElement>(".memory-new")!.hidden
+        : !!value && row.dataset.mechanism !== value;
+      if (!row.hidden) total++;
+    }
+    list.append(...sorted);
+    newOnly.setAttribute("aria-pressed", String(value === "new"));
+    count.textContent = total + (total === 1 ? " paper" : " papers");
+  }
+  filter?.addEventListener("change", update);
+  order?.addEventListener("change", update);
+  if (!newOnly.hidden || filter?.value || order?.value === "rank") update();
+</script>

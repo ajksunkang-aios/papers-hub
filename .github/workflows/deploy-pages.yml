@@ -81,6 +81,15 @@ jobs:
           restore-keys: |
             papers-hub-build-${{ runner.os }}-
 
+      # Daily builds publish without committing. Restore the last complete
+      # index for incremental refreshes and for days when arXiv is unavailable.
+      - name: Cache Agent memory index
+        uses: actions/cache@v4
+        with:
+          path: public/data/agent-memory.json
+          key: agent-memory-${{ hashFiles('public/data/agent-memory.json') }}-${{ github.run_id }}
+          restore-keys: agent-memory-${{ hashFiles('public/data/agent-memory.json') }}-
+
       - name: Daily build (arXiv + picks + search; analytics from repo)
         env:
           CI: "true"

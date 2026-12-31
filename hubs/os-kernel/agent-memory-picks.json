@@ -572,5 +572,84 @@
     ],
     "reason": "Reflexion stores verbal feedback in an episodic buffer so agents can draw on earlier attempts.",
     "mechanism": "Episodic memory"
+  },
+  {
+    "id": "2612.40713",
+    "submitted": "2026-12-24",
+    "title": "Rill: Reclaiming Memory from Live Agent MicroVMs",
+    "authors": [
+      "Xinkui Zhao",
+      "Yifan Zhang",
+      "Ruixin Huang"
+    ],
+    "reason": "Rill uses Linux MGLRU to reclaim idle microVM memory in 2 MiB pages and restore 4 KiB pages on demand.",
+    "mechanism": "Page reclaim"
+  },
+  {
+    "id": "2612.45476",
+    "submitted": "2026-12-28",
+    "title": "Zeta: One Log, Many Consumers -- A Database Family Built for AI Agents",
+    "authors": [
+      "Gene Zhang"
+    ],
+    "reason": "Zeta puts transaction state in a log so an agent can branch without copying data and undo changes at a savepoint.",
+    "mechanism": "Log & rollback"
+  },
+  {
+    "id": "2612.45175",
+    "submitted": "2026-12-28",
+    "title": "Real Work Takes Time: Durable Event-Driven Continuation for AI Agents",
+    "authors": [
+      "Mukul Singh"
+    ],
+    "reason": "TriggerDSL keeps checkpoints and wake events in a control plane so an agent can resume after a process failure.",
+    "mechanism": "Checkpointing"
+  },
+  {
+    "id": "2612.41935",
+    "submitted": "2026-12-25",
+    "title": "Engram: Verified Shared Memory and Cost-Accounted Reuse for AI Agents",
+    "authors": [
+      "Jyoti Leeka"
+    ],
+    "reason": "Engram weighs the work saved by sharing findings against the cost of retrieval, rereading and context use.",
+    "mechanism": "Shared memory"
+  },
+  {
+    "id": "2612.46914",
+    "submitted": "2026-12-29",
+    "title": "MnemBound: Fragment-Faithful, Event-False Recall in Multi-Tenant Agent Memory",
+    "authors": [
+      "Aditya Jain",
+      "Anmol Pandey",
+      "Liang Chen"
+    ],
+    "reason": "MnemBound tests whether agents combine authorized records from different tenants into a single fabricated event.",
+    "mechanism": "Tenant isolation"
+  },
+  {
+    "id": "2612.40629",
+    "submitted": "2026-12-24",
+    "title": "Memory Is Not Permission: Guarding Tool Calls Driven by Agent Long-term Memory",
+    "authors": [
+      "Cheng Liu",
+      "Xingyu Li",
+      "Xiaolei Liu"
+    ],
+    "reason": "ATLAS-Scope checks tool arguments before execution so derived memories cannot expand the original permissions.",
+    "mechanism": "Access control"
+  },
+  {
+    "id": "2612.40302",
+    "submitted": "2026-12-24",
+    "title": "SQCAD: Lifecycle-Aware Authorization for Scope-Qualified Persistent Memory in Long-Term Agents",
+    "authors": [
+      "Shenshen Gao",
+      "Junrui Wei",
+      "Zhao Zhang",
+      "Ju Zhang"
+    ],
+    "reason": "SQCAD lets agents read archived records temporarily without restoring permission to use them in future decisions.",
+    "mechanism": "Access control"
   }
 ]

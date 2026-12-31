@@ -26,6 +26,11 @@ python3 "$ROOT/crawl_arxiv_recent.py" "${HUB_FLAG[@]}" \
   --os-max 120 --cl-max 180 \
   --if-stale-hours 24
 
+if [[ "$HUB" == "os-kernel" ]]; then
+  python3 "$ROOT/build_agent_memory.py" --refresh ||
+    echo "Agent memory refresh failed. Keeping the last complete snapshot."
+fi
+
 if [[ "${ABSTRACT_SKIP:-0}" == "1" ]]; then
   echo "Skipping abstract enrichment (ABSTRACT_SKIP=1)"
 else
